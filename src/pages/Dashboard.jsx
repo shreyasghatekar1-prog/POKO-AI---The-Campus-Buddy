@@ -1,4 +1,4 @@
-import { Bell, Bot, Search } from 'lucide-react';
+﻿import { Bell, Bot, Search } from 'lucide-react';
 import Navigation from '../components/sidebar/Navigation';
 import UpgradePro from '../components/sidebar/UpgradePro';
 import UserProfile from '../components/sidebar/UserProfile';
@@ -7,6 +7,7 @@ import Sparklines from '../components/center-grid/Sparklines';
 import RecentChats from '../components/center-grid/RecentChats';
 import ContinueLearning from '../components/center-grid/ContinueLearning';
 import StudyOverview from '../components/center-grid/StudyOverview';
+import ClassAttendance from '../components/center-grid/ClassAttendance';
 import TodaysPlan from '../components/right-panel/TodaysPlan';
 import Deadlines from '../components/right-panel/Deadlines';
 import StudyGoal from '../components/right-panel/StudyGoal';
@@ -144,6 +145,53 @@ const dashboardState = {
     target: 200,
     message: "You're doing great! Keep pushing forward. 💪",
   },
+  attendance: {
+    overallPercent: 87,
+    subtitle: 'Overall attendance this semester',
+    classesThisWeek: { attended: 12, total: 14 },
+    classes: [
+      {
+        id: 'dsa',
+        name: 'Data Structures & Algorithms',
+        code: 'CS301',
+        schedule: 'Mon, Wed · 10:00 AM',
+        percent: 92,
+        sessionsAttended: 23,
+        sessionsTotal: 25,
+        status: 'present',
+      },
+      {
+        id: 'dbms',
+        name: 'Database Management Systems',
+        code: 'CS302',
+        schedule: 'Tue, Thu · 11:00 AM',
+        percent: 88,
+        sessionsAttended: 22,
+        sessionsTotal: 25,
+        status: 'present',
+      },
+      {
+        id: 'os',
+        name: 'Operating Systems',
+        code: 'CS303',
+        schedule: 'Mon, Fri · 2:00 PM',
+        percent: 76,
+        sessionsAttended: 19,
+        sessionsTotal: 25,
+        status: 'upcoming',
+      },
+      {
+        id: 'discrete',
+        name: 'Discrete Mathematics',
+        code: 'MA201',
+        schedule: 'Wed · 9:00 AM',
+        percent: 84,
+        sessionsAttended: 21,
+        sessionsTotal: 25,
+        status: 'absent',
+      },
+    ],
+  },
   quickActions: [
     { label: 'Upload Notes', icon: 'Upload' },
     { label: 'Summarize PDF', icon: 'FileText' },
@@ -170,6 +218,7 @@ export default function Dashboard({ onNavigate }) {
     todaysPlan,
     deadlines,
     studyGoal,
+    attendance,
     quickActions,
   } = dashboardState;
 
@@ -229,6 +278,8 @@ export default function Dashboard({ onNavigate }) {
 
           <HeroSearch hero={hero} />
           <Sparklines metrics={metrics} />
+
+          <ClassAttendance attendance={attendance} />
 
           <div className="grid grid-cols-2 gap-4">
             <RecentChats chats={recentChats} />
