@@ -1,17 +1,17 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --bg-base: #0B0F19;
-    --surface-card: #151A27; 
-    --primary-accent: #7C3AED;
-    --primary-gradient: linear-gradient(135deg, #7C3AED 0%, #4C1D95 100%);
-    --text-main: #F9FAFB;
-    --text-muted: #9CA3AF;
+    --bg-base: #070913;
+    --surface-card: #0d1222;
+    --primary-accent: #6366f1;
+    --primary-gradient: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%);
+    --text-main: #f9fafb;
+    --text-muted: #94a3b8;
   }
-  
+
   body {
     background-color: var(--bg-base);
     color: var(--text-main);
@@ -21,7 +21,7 @@
 
 @layer components {
   .bento-card {
-    @apply bg-[#151A27] rounded-3xl p-6 border border-white/5 shadow-lg;
+    @apply bg-[#0d1222] rounded-3xl p-6 border border-slate-800/50 shadow-lg;
   }
   .accent-text-glow {
     @apply text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-purple-600;
