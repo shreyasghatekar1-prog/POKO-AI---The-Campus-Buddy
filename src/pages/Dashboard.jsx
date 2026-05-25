@@ -1,6 +1,5 @@
 ﻿import { Bell, Bot, Search } from 'lucide-react';
 import Navigation from '../components/sidebar/Navigation';
-import UpgradePro from '../components/sidebar/UpgradePro';
 import UserProfile from '../components/sidebar/UserProfile';
 import HeroSearch from '../components/center-grid/HeroSearch';
 import Sparklines from '../components/center-grid/Sparklines';
@@ -240,7 +239,6 @@ export default function Dashboard({ onNavigate }) {
         </div>
 
         <Navigation items={navItems} onNavigate={onNavigate} />
-        <UpgradePro />
         <UserProfile user={currentUser} />
       </aside>
 

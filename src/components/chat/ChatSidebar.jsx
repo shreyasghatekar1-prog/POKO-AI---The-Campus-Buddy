@@ -1,6 +1,5 @@
 import { ChevronDown, Pencil, Plus, Search } from 'lucide-react';
 import Navigation from '../sidebar/Navigation';
-import UpgradePro from '../sidebar/UpgradePro';
 import SidebarLogo from '../layout/SidebarLogo';
 import ConversationList from './ConversationList';
 import { getNavItems } from '../../constants/navItems';
@@ -99,10 +98,6 @@ export default function ChatSidebar({
           activeConversationId={activeConversationId}
           onSelect={onSelectConversation}
         />
-      </div>
-
-      <div className="px-3 pb-2 flex-shrink-0">
-        <UpgradePro />
       </div>
 
       <div className="px-4 pb-4 flex-shrink-0">

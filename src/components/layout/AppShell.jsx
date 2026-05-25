@@ -1,5 +1,4 @@
 import Navigation from '../sidebar/Navigation';
-import UpgradePro from '../sidebar/UpgradePro';
 import UserProfile from '../sidebar/UserProfile';
 import SidebarLogo from './SidebarLogo';
 import { getNavItems } from '../../constants/navItems';
@@ -25,7 +24,6 @@ export default function AppShell({
           <SidebarLogo />
         </div>
         <Navigation items={navItems} onNavigate={onNavigate} />
-        <UpgradePro />
         <UserProfile user={currentUser} />
       </aside>
       <main className="flex-1 overflow-y-auto min-w-0">{children}</main>
