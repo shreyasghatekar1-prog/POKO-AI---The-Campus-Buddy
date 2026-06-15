@@ -1,10 +1,11 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import Dashboard from './pages/Dashboard';
 import AIChat from './pages/AIChat';
 import StudyHub from './pages/StudyHub';
 import TaskManager from './pages/TaskManager';
 import ExamsQuizzes from './pages/ExamsQuizzes';
 import Settings from './pages/Settings';
+import VoiceAssistant from './components/VoiceAssistant';
 
 const ROUTES = {
   Dashboard: Dashboard,
@@ -23,6 +24,7 @@ export default function App() {
   return (
     <div className="h-screen overflow-hidden bg-[#070913] text-white">
       <PageComponent onNavigate={setActivePage} />
+      <VoiceAssistant />
     </div>
   );
 }

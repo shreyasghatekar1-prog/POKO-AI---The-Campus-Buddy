@@ -41,9 +41,8 @@ export default function TaskRow({ task, onToggle }) {
         </div>
         <div className="min-w-0 flex-1">
           <p
-            className={`text-sm font-medium truncate ${
-              task.isCompleted ? 'text-slate-500 line-through' : 'text-white'
-            }`}
+            className={`text-sm font-medium truncate ${task.isCompleted ? 'text-slate-500 line-through' : 'text-white'
+              }`}
           >
             {task.title}
           </p>

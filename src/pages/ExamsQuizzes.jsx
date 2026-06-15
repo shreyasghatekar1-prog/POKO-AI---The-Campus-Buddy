@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import AppShell from '../components/layout/AppShell';
 import ExamsHeader from '../components/exams/ExamsHeader';
 import ExamsToolbar from '../components/exams/ExamsToolbar';

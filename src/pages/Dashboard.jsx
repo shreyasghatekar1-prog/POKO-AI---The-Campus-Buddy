@@ -1,4 +1,4 @@
-﻿import { Bell, Bot, Search } from 'lucide-react';
+import { Bell, Bot, Search } from 'lucide-react';
 import Navigation from '../components/sidebar/Navigation';
 import UserProfile from '../components/sidebar/UserProfile';
 import HeroSearch from '../components/center-grid/HeroSearch';
