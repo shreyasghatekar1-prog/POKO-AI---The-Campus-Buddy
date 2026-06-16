@@ -173,3 +173,33 @@ export async function deleteExam(examId) {
   const res = await fetch(`${API_BASE}/exams/${examId}`, { method: 'DELETE' });
   return handleResponse(res);
 }
+
+// ── Persistent Chat ──
+export async function getChats() {
+  const res = await fetch(`${API_BASE}/chats`);
+  return handleResponse(res);
+}
+
+export async function getChat(chatId) {
+  const res = await fetch(`${API_BASE}/chats/${chatId}`);
+  return handleResponse(res);
+}
+
+export async function createChat(title) {
+  const res = await fetch(`${API_BASE}/chats`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title }),
+  });
+  return handleResponse(res);
+}
+
+export async function addChatMessage(chatId, sender, text) {
+  const res = await fetch(`${API_BASE}/chats/${chatId}/messages`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sender, text }),
+  });
+  return handleResponse(res);
+}
+

@@ -5,6 +5,9 @@ import StudyHub from './pages/StudyHub';
 import TaskManager from './pages/TaskManager';
 import ExamsQuizzes from './pages/ExamsQuizzes';
 import Settings from './pages/Settings';
+import Notes from './pages/Notes';
+import QuizGenerator from './pages/QuizGenerator';
+import FlashcardGenerator from './pages/FlashcardGenerator';
 import VoiceAssistant from './components/VoiceAssistant';
 
 const ROUTES = {
@@ -14,16 +17,25 @@ const ROUTES = {
   'Tasks & Goals': TaskManager,
   'Exams & Quizzes': ExamsQuizzes,
   Settings: Settings,
+  Notes: Notes,
+  'Quiz Generator': QuizGenerator,
+  'Flashcard Generator': FlashcardGenerator,
 };
 
 export default function App() {
   const [activePage, setActivePage] = useState('Dashboard');
+  const [navigationState, setNavigationState] = useState(null);
+
+  const handleNavigate = (page, state = null) => {
+    setActivePage(page);
+    setNavigationState(state);
+  };
 
   const PageComponent = ROUTES[activePage] ?? Dashboard;
 
   return (
     <div className="h-screen overflow-hidden bg-[#070913] text-white">
-      <PageComponent onNavigate={setActivePage} />
+      <PageComponent onNavigate={handleNavigate} navigationState={navigationState} />
       <VoiceAssistant />
     </div>
   );

@@ -2,7 +2,7 @@ import { CheckCircle2, Circle } from 'lucide-react';
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
 import Card from '../ui/Card';
 
-export default function TodaysPlan({ plan }) {
+export default function TodaysPlan({ plan, onToggleTask }) {
   const { completionPercent, tasks } = plan;
   const pieData = [
     { name: 'completed', value: completionPercent },
@@ -42,27 +42,41 @@ export default function TodaysPlan({ plan }) {
         </div>
       </div>
 
-      <ul className="space-y-3">
-        {tasks.map((task) => (
-          <li key={task.title} className="flex items-center gap-3">
-            {task.completed ? (
-              <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
-            ) : (
-              <Circle className="w-5 h-5 text-slate-600 flex-shrink-0" />
-            )}
-            <div className="flex-1 min-w-0">
-              <p
-                className={`text-sm truncate ${
-                  task.completed ? 'text-slate-500 line-through' : 'text-white'
-                }`}
+      {tasks.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-6 text-center text-slate-500">
+          <p className="text-sm">No tasks for today.</p>
+          <p className="text-xs text-slate-600 mt-1">Add a task in the Tasks & Goals page.</p>
+        </div>
+      ) : (
+        <ul className="space-y-3">
+          {tasks.map((task) => (
+            <li key={task.id || task.title} className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onToggleTask?.(task.id, task.completed)}
+                className="focus:outline-none hover:text-white rounded-full flex-shrink-0"
+                aria-label={task.completed ? 'Mark task as incomplete' : 'Mark task as complete'}
               >
-                {task.title}
-              </p>
-              <p className="text-xs text-slate-500">{task.time}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+                {task.completed ? (
+                  <CheckCircle2 className="w-5 h-5 text-green-500" />
+                ) : (
+                  <Circle className="w-5 h-5 text-slate-600 hover:text-slate-400 transition-colors" />
+                )}
+              </button>
+              <div className="flex-1 min-w-0">
+                <p
+                  className={`text-sm truncate ${
+                    task.completed ? 'text-slate-500 line-through' : 'text-white'
+                  }`}
+                >
+                  {task.title}
+                </p>
+                <p className="text-xs text-slate-500">{task.time}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </Card>
   );
 }
