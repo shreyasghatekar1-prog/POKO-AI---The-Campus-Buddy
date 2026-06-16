@@ -12,11 +12,23 @@ from app.routes.tasks import router as tasks_router
 from app.routes.goals import router as goals_router
 from app.routes.exams import router as exams_router
 from app.routes.dashboard import router as dashboard_router
+from app.routes.users import router as users_router
 
 # Lifespan handler for startup database creation and seeding
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup event: Initialize database schema and seed initial mockups
+    # Startup event: Validate Gemini API key configuration
+    if not settings.gemini_api_key or not settings.gemini_api_key.strip() or settings.gemini_api_key in ["YOUR_API_KEY_HERE", "your_gemini_api_key_here"]:
+        raise ValueError(
+            "\n========================================================================\n"
+            "CRITICAL CONFIGURATION ERROR:\n"
+            "GEMINI_API_KEY is not configured in backend/.env or environmental variables.\n"
+            "Please generate an API key from Google AI Studio and configure it as:\n"
+            "GEMINI_API_KEY=YOUR_API_KEY_HERE\n"
+            "========================================================================"
+        )
+
+    # Initialize database schema and seed initial mockups
     try:
         init_db()
     except Exception as e:
@@ -55,6 +67,7 @@ app.include_router(tasks_router)
 app.include_router(goals_router)
 app.include_router(exams_router)
 app.include_router(dashboard_router)
+app.include_router(users_router)
 
 if __name__ == "__main__":
     uvicorn.run(

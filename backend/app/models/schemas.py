@@ -13,6 +13,13 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     pass
 
+class UserUpdate(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    branch: Optional[str] = None
+    semester: Optional[str] = None
+    dob: Optional[date] = None
+
 class UserResponse(UserBase):
     id: int
     created_at: datetime
@@ -181,3 +188,44 @@ class DashboardResponse(BaseModel):
     upcoming_exams: List[ExamResponse]
     active_courses: List[CourseResponse]
     goals: List[GoalResponse]
+
+
+# ----------------- CHATS & MESSAGES SCHEMAS -----------------
+class MessageBase(BaseModel):
+    sender: str = Field(..., description="Must be 'user' or 'ai'")
+    text: str = Field(..., min_length=1, description="Message text is required")
+
+    @field_validator("sender")
+    @classmethod
+    def validate_sender(cls, v: str) -> str:
+        v_lowered = v.lower()
+        if v_lowered not in ("user", "ai"):
+            raise ValueError("Sender must be 'user' or 'ai'")
+        return v_lowered
+
+class MessageCreate(MessageBase):
+    pass
+
+class MessageResponse(MessageBase):
+    id: int
+    chat_id: int
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class ChatBase(BaseModel):
+    title: str = Field(..., min_length=1, description="Title is required")
+
+class ChatCreate(ChatBase):
+    pass
+
+class ChatResponse(ChatBase):
+    id: int
+    user_id: int
+    created_at: datetime
+    messages: List[MessageResponse] = []
+
+    class Config:
+        from_attributes = True
+

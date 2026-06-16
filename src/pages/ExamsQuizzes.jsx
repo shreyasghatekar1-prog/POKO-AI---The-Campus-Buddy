@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import AppShell from '../components/layout/AppShell';
 import ExamsHeader from '../components/exams/ExamsHeader';
 import ExamsToolbar from '../components/exams/ExamsToolbar';
@@ -15,103 +15,7 @@ import {
   findNextAssessment,
   sortByDate,
 } from '../components/exams/examUtils';
-
-const examsState = {
-  page: {
-    title: 'Exams & Quizzes',
-    subtitle: 'Track, prepare and ace every assessment.',
-  },
-  notifications: { count: 3 },
-  calendar: { month: 'May', year: 2024 },
-  kpiMetrics: {
-    upcomingCount: 8,
-    completedCount: 12,
-    completedMessage: 'Great job! Keep it up.',
-    pendingResultsCount: 3,
-    averageScore: 78,
-    scoreTrend: '8% from last month',
-  },
-  performanceBreakdown: [
-    { label: 'Theory Exams', percent: 82 },
-    { label: 'Lab Exams', percent: 75 },
-    { label: 'Viva', percent: 80 },
-    { label: 'Quizzes', percent: 72 },
-  ],
-  assessments: [
-    {
-      id: 1,
-      title: 'Data Structures and Algorithms',
-      subtitle: 'Unit 2 – Trees and Graphs',
-      type: 'Theory Exam',
-      date: 'May 25, 2024',
-      timeWindow: '10:00 AM - 1:00 PM',
-      daysLeftText: '2 Days Left',
-      daysLeftInt: 2,
-      status: 'upcoming',
-    },
-    {
-      id: 2,
-      title: 'DBMS Lab Exam',
-      subtitle: 'SQL Queries and Normalization',
-      type: 'Lab Exam',
-      date: 'May 22, 2024',
-      timeWindow: '10:00 AM - 12:00 PM',
-      daysLeftText: 'Tomorrow',
-      daysLeftInt: 1,
-      status: 'upcoming',
-    },
-    {
-      id: 3,
-      title: 'Operating Systems Viva',
-      subtitle: 'Process Management',
-      type: 'Viva',
-      date: 'May 28, 2024',
-      timeWindow: '2:00 PM - 4:00 PM',
-      daysLeftText: '5 Days Left',
-      daysLeftInt: 5,
-      status: 'upcoming',
-    },
-    {
-      id: 4,
-      title: 'Computer Networks',
-      subtitle: 'Unit 3 – Transport Layer',
-      type: 'Theory Exam',
-      date: 'Jun 2, 2024',
-      timeWindow: '10:00 AM - 1:00 PM',
-      daysLeftText: '10 Days Left',
-      daysLeftInt: 10,
-      status: 'upcoming',
-    },
-    {
-      id: 5,
-      title: 'DSA Lab Exam',
-      subtitle: 'Implementations in C++',
-      type: 'Lab Exam',
-      date: 'Jun 5, 2024',
-      timeWindow: '10:00 AM - 12:00 PM',
-      daysLeftText: '13 Days Left',
-      daysLeftInt: 13,
-      status: 'upcoming',
-    },
-    {
-      id: 6,
-      title: 'DBMS Viva',
-      subtitle: 'ER Diagrams and Transactions',
-      type: 'Viva',
-      date: 'Jun 7, 2024',
-      timeWindow: '11:00 AM - 1:00 PM',
-      daysLeftText: '15 Days Left',
-      daysLeftInt: 15,
-      status: 'upcoming',
-    },
-  ],
-  pastResults: [
-    { id: 'r1', title: 'DSA Unit 1 Exam', date: 'Apr 28, 2024', score: 85 },
-    { id: 'r2', title: 'DBMS Lab Exam', date: 'Apr 20, 2024', score: 90 },
-    { id: 'r3', title: 'OS Viva', date: 'Apr 18, 2024', score: 75 },
-    { id: 'r4', title: 'CN Quiz 2', date: 'Apr 15, 2024', score: 68 },
-  ],
-};
+import { getExams, createExam, deleteExam } from '../services/api';
 
 const emptyForm = {
   title: '',
@@ -121,19 +25,73 @@ const emptyForm = {
 };
 
 export default function ExamsQuizzes({ onNavigate }) {
-  const {
-    page,
-    notifications,
-    calendar,
-    kpiMetrics,
-    performanceBreakdown,
-    pastResults,
-  } = examsState;
-
-  const [assessments, setAssessments] = useState(examsState.assessments);
+  const [assessments, setAssessments] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('Overview');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
+
+  useEffect(() => {
+    getExams()
+      .then((data) => {
+        setAssessments(
+          data.map((e) => {
+            const examDate = new Date(e.date);
+            const now = new Date();
+            const diffMs = examDate - now;
+            const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+            const daysLabel =
+              diffDays <= 0
+                ? 'Today'
+                : diffDays === 1
+                  ? 'Tomorrow'
+                  : `${diffDays} Days Left`;
+            return {
+              id: e.id,
+              title: e.title,
+              subtitle: e.location || e.type.charAt(0).toUpperCase() + e.type.slice(1),
+              type: e.type.charAt(0).toUpperCase() + e.type.slice(1) + ' Exam',
+              date: examDate.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+              }),
+              timeWindow: examDate.toLocaleTimeString('en-US', {
+                hour: 'numeric',
+                minute: '2-digit',
+              }),
+              daysLeftText: daysLabel,
+              daysLeftInt: diffDays,
+              status: diffDays <= 0 ? 'ongoing' : 'upcoming',
+            };
+          })
+        );
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
+
+  const page = { title: 'Exams & Quizzes', subtitle: 'Track, prepare and ace every assessment.' };
+  const notifications = { count: 3 };
+  const calendar = {
+    month: new Date().toLocaleString('default', { month: 'long' }),
+    year: new Date().getFullYear(),
+  };
+  const kpiMetrics = {
+    upcomingCount: assessments.filter((a) => a.status === 'upcoming').length,
+    completedCount: 0,
+    completedMessage: 'Great job! Keep it up.',
+    pendingResultsCount: 0,
+    averageScore: 78,
+    scoreTrend: 'Track your progress',
+  };
+  const performanceBreakdown = [
+    { label: 'Theory Exams', percent: 82 },
+    { label: 'Lab Exams', percent: 75 },
+    { label: 'Viva', percent: 80 },
+    { label: 'Quizzes', percent: 72 },
+  ];
+  const pastResults = [];
 
   const filteredAssessments = useMemo(() => {
     const filtered = filterAssessments(assessments, activeTab);
@@ -151,28 +109,63 @@ export default function ExamsQuizzes({ onNavigate }) {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleAddAssessment = () => {
+  const handleAddAssessment = async () => {
     if (!form.title.trim() || !form.date) return;
 
-    const newItem = {
-      id: Date.now(),
-      title: form.title,
-      subtitle: 'New assessment',
-      type: form.type,
-      date: new Date(form.date).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      }),
-      timeWindow: form.time,
-      daysLeftText: 'Scheduled',
-      daysLeftInt: 30,
-      status: 'upcoming',
+    const typeMap = {
+      'Theory Exam': 'theory',
+      'Lab Exam': 'lab',
+      'Quiz': 'quiz',
+      'Viva': 'viva',
+      'Review': 'review',
     };
 
-    setAssessments((prev) => [...prev, newItem]);
-    setForm(emptyForm);
-    setModalOpen(false);
+    try {
+      const newExam = await createExam({
+        title: form.title,
+        type: typeMap[form.type] || 'theory',
+        date: new Date(form.date).toISOString(),
+        location: '',
+      });
+
+      const examDate = new Date(newExam.date);
+      const now = new Date();
+      const diffMs = examDate - now;
+      const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+      setAssessments((prev) => [
+        ...prev,
+        {
+          id: newExam.id,
+          title: newExam.title,
+          subtitle: newExam.location || 'New assessment',
+          type: form.type,
+          date: examDate.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+          }),
+          timeWindow: form.time,
+          daysLeftText: diffDays <= 0 ? 'Today' : `${diffDays} Days Left`,
+          daysLeftInt: diffDays,
+          status: 'upcoming',
+        },
+      ]);
+
+      setForm(emptyForm);
+      setModalOpen(false);
+    } catch (err) {
+      console.error('Failed to create exam:', err);
+    }
+  };
+
+  const handleDeleteExam = async (id) => {
+    try {
+      await deleteExam(id);
+      setAssessments((prev) => prev.filter((a) => a.id !== id));
+    } catch (err) {
+      console.error('Failed to delete exam:', err);
+    }
   };
 
   return (
@@ -193,8 +186,7 @@ export default function ExamsQuizzes({ onNavigate }) {
         <div className="flex gap-6 min-h-0">
           <div className="flex-1 min-w-0 space-y-6">
             <KpiStatsRow kpiMetrics={kpiMetrics} nextAssessment={nextAssessment} />
-
-            <AssessmentList assessments={filteredAssessments} />
+            {!loading && <AssessmentList assessments={filteredAssessments} onDelete={handleDeleteExam} />}
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
               <PerformanceOverview breakdown={performanceBreakdown} />

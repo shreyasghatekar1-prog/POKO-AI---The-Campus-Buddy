@@ -6,6 +6,7 @@ import {
   MessageCircle,
   MoreVertical,
   Calendar,
+  Trash2,
 } from 'lucide-react';
 import { TYPE_STYLES, getDaysLeftStyle } from './examUtils';
 
@@ -16,7 +17,7 @@ const typeIcons = {
   Quiz: ClipboardList,
 };
 
-export default function AssessmentRow({ assessment }) {
+export default function AssessmentRow({ assessment, onDelete }) {
   const styles = TYPE_STYLES[assessment.type] ?? TYPE_STYLES['Theory Exam'];
   const Icon = typeIcons[assessment.type] ?? BookOpen;
   const daysLeftClass = getDaysLeftStyle(assessment.daysLeftInt);
@@ -53,6 +54,14 @@ export default function AssessmentRow({ assessment }) {
           aria-label="Set reminder"
         >
           <Bell className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onDelete?.(assessment.id)}
+          className="p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+          aria-label="Delete assessment"
+        >
+          <Trash2 className="w-4 h-4" />
         </button>
         <button
           type="button"

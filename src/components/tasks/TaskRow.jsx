@@ -5,6 +5,7 @@ import {
   Dumbbell,
   LayoutList,
   MoreVertical,
+  Trash2,
 } from 'lucide-react';
 import { PRIORITY_STYLES } from './taskUtils';
 
@@ -14,7 +15,7 @@ const categoryIcons = {
   other: { Icon: LayoutList, bg: 'bg-blue-500/20', text: 'text-blue-400' },
 };
 
-export default function TaskRow({ task, onToggle }) {
+export default function TaskRow({ task, onToggle, onDelete }) {
   const iconConfig = categoryIcons[task.category] ?? categoryIcons.other;
   const { Icon } = iconConfig;
   const priorityClass = PRIORITY_STYLES[task.priority] ?? PRIORITY_STYLES.medium;
@@ -64,6 +65,14 @@ export default function TaskRow({ task, onToggle }) {
           {task.priority}
         </span>
         <span className="text-xs text-slate-500 w-16 text-right">{task.time}</span>
+        <button
+          type="button"
+          onClick={() => onDelete?.(task.id)}
+          className="p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+          aria-label="Delete task"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
         <button
           type="button"
           className="p-1 text-slate-500 hover:text-white transition-colors"

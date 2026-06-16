@@ -12,8 +12,8 @@ class GeminiService:
         self._client = None
 
     def _get_client(self) -> genai.Client:
-        # Validate API key exists
-        if not settings.gemini_api_key or not settings.gemini_api_key.strip():
+        # Validate API key exists and is not a placeholder
+        if not settings.gemini_api_key or not settings.gemini_api_key.strip() or settings.gemini_api_key in ["YOUR_API_KEY_HERE", "your_gemini_api_key_here"]:
             raise ValueError("GEMINI_API_KEY is not configured on the backend server")
         
         if self._client is None:
@@ -117,6 +117,26 @@ class GeminiService:
             raise e
         except Exception as e:
             logger.error(f"Unexpected error in GeminiService: {str(e)}")
+            raise e
+
+    def test_gemini_connection(self) -> str:
+        """
+        Sends 'Hello Gemini' to the model to test connection and returns its response.
+        """
+        try:
+            client = self._get_client()
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents="Hello Gemini"
+            )
+            if not response or not response.text:
+                raise ValueError("No response text returned from Gemini API during connection test.")
+            return response.text
+        except APIError as e:
+            logger.error(f"Gemini connection test API error: {str(e)}")
+            raise e
+        except Exception as e:
+            logger.error(f"Gemini connection test unexpected error: {str(e)}")
             raise e
 
 # Export a singleton service instance

@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Bell, Bot, Search } from 'lucide-react';
 import Navigation from '../components/sidebar/Navigation';
 import UserProfile from '../components/sidebar/UserProfile';
@@ -13,47 +14,137 @@ import StudyGoal from '../components/right-panel/StudyGoal';
 import QuickActions from '../components/right-panel/QuickActions';
 import Input from '../components/ui/Input';
 import { getNavItems } from '../constants/navItems';
+import { getDashboard, getUser, getCourses } from '../services/api';
 
-const dashboardState = {
-  currentUser: {
-    name: 'Aryan Verma',
-    firstName: 'Aryan',
-    major: 'Computer Science',
-    avatarUrl: '',
-  },
-  greeting: {
-    subtitle: 'Ready to learn something amazing today?',
-  },
-  notifications: { count: 3 },
-  studyStreak: {
+export default function Dashboard({ onNavigate }) {
+  const [user, setUser] = useState(null);
+  const [dashboardData, setDashboardData] = useState(null);
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const [dash, userData, courseData] = await Promise.all([
+          getDashboard(),
+          getUser(1),
+          getCourses(),
+        ]);
+        setDashboardData(dash);
+        setUser(userData);
+        setCourses(courseData);
+      } catch (err) {
+        console.error('Failed to load dashboard:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, []);
+
+  const currentUser = user
+    ? {
+        name: user.name,
+        firstName: user.name.split(' ')[0],
+        major: user.branch || 'Computer Science',
+        avatarUrl: '',
+      }
+    : { name: 'Aryan Verma', firstName: 'Aryan', major: 'Computer Science', avatarUrl: '' };
+
+  const greeting = { subtitle: 'Ready to learn something amazing today?' };
+  const notifications = { count: 3 };
+
+  const todayTasks = dashboardData?.today_tasks || [];
+  const upcomingExams = dashboardData?.upcoming_exams || [];
+  const goals = dashboardData?.goals || [];
+  const dbCourses = dashboardData?.active_courses || courses;
+
+  const completedToday = todayTasks.filter((t) => t.status === 'completed').length;
+  const totalToday = todayTasks.length;
+  const completionPercent = totalToday > 0 ? Math.round((completedToday / totalToday) * 100) : 0;
+
+  const todaysPlan = {
+    completionPercent,
+    tasks: todayTasks.map((t) => ({
+      title: t.title,
+      time: t.due_date
+        ? new Date(t.due_date).toLocaleTimeString('en-US', {
+            hour: 'numeric',
+            minute: '2-digit',
+          })
+        : 'Scheduled',
+      completed: t.status === 'completed',
+    })),
+  };
+
+  const deadlines = upcomingExams.map((e) => {
+    const examDate = new Date(e.date);
+    const now = new Date();
+    const diffMs = examDate - now;
+    const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    const daysLabel = diffDays <= 0 ? 'Today' : `${diffDays} Day${diffDays > 1 ? 's' : ''} Left`;
+    const urgency = diffDays <= 2 ? 'red' : diffDays <= 5 ? 'amber' : 'green';
+    return {
+      title: e.title,
+      date: examDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      }),
+      daysLeftLabel: daysLabel,
+      urgency,
+    };
+  });
+
+  const studyGoal = goals.length > 0
+    ? {
+        current: goals[0].current_value,
+        target: goals[0].target_value,
+        message: "You're doing great! Keep pushing forward. 💪",
+      }
+    : { current: 128, target: 200, message: "You're doing great! Keep pushing forward. 💪" };
+
+  const continueLearning = dbCourses.map((c) => ({
+    name: c.course_code || c.course_name.substring(0, 8),
+    topic: c.course_name,
+    percent: c.progress,
+  }));
+
+  const navItems = getNavItems('Dashboard');
+
+  const studyStreak = {
     label: 'Study Streak',
-    value: '7 Days',
-    subtitle: 'Keep it up! 🔥',
-    history: [1, 2, 4, 3, 5, 4, 7],
+    value: `${todayTasks.filter((t) => t.status === 'completed').length} Tasks`,
+    subtitle: 'Today',
+    history: [1, 2, 4, 3, 5, 4, totalToday || 7],
     chartType: 'area',
-  },
-  hoursStudied: {
-    label: 'Hours Studied',
-    value: '12.4 hrs',
-    subtitle: 'This Week',
-    history: [1, 2, 1.5, 3, 2, 4.2, 1],
+  };
+
+  const hoursStudied = {
+    label: 'Today\'s Tasks',
+    value: `${totalToday}`,
+    subtitle: 'Scheduled',
+    history: [totalToday || 0],
     chartType: 'bar',
-  },
-  topicsCovered: {
-    label: 'Topics Covered',
-    value: 18,
-    subtitle: 'This Week',
-    history: [10, 12, 14, 15, 16, 17, 18],
+  };
+
+  const topicsCovered = {
+    label: 'Courses Enrolled',
+    value: dbCourses.length,
+    subtitle: 'Active',
+    history: [dbCourses.length || 0],
     chartType: 'area',
-  },
-  quizzesTaken: {
-    label: 'Quizzes Taken',
-    value: 5,
-    subtitle: 'This Week',
-    history: [1, 2, 2, 3, 4, 4, 5],
+  };
+
+  const quizzesTaken = {
+    label: 'Upcoming Exams',
+    value: upcomingExams.length,
+    subtitle: 'Scheduled',
+    history: [upcomingExams.length || 0],
     chartType: 'area',
-  },
-  hero: {
+  };
+
+  const hero = {
     title: 'How can I help you today?',
     subtitle: 'Ask me anything about your studies, assignments, or exams.',
     placeholder: 'Ask Poko AI anything...',
@@ -63,26 +154,20 @@ const dashboardState = {
       'Summarize this PDF',
       'Help with Code',
     ],
-  },
-  recentChats: [
+  };
+
+  const recentChats = [
     { title: 'Explain dynamic programming...', relativeTime: '2 hours ago' },
     { title: 'Difference between AI, ML...', relativeTime: '5 hours ago' },
     { title: 'DBMS normalization types', relativeTime: 'Yesterday' },
     { title: 'OS scheduling algorithms', relativeTime: '2 days ago' },
-  ],
-  continueLearning: [
-    { name: 'DSA', topic: 'Arrays & Linked Lists', percent: 65 },
-    { name: 'DBMS', topic: 'Normalization', percent: 40 },
-    { name: 'OS', topic: 'Process Scheduling', percent: 30 },
-    { name: 'Discrete Math', topic: 'Graph Theory', percent: 70 },
-  ],
-  studyOverview: {
-    distribution: [
-      { name: 'DSA', value: 35 },
-      { name: 'DBMS', value: 25 },
-      { name: 'OS', value: 20 },
-      { name: 'Others', value: 20 },
-    ],
+  ];
+
+  const studyOverview = {
+    distribution: dbCourses.slice(0, 4).map((c) => ({
+      name: c.course_code || c.course_name,
+      value: c.progress || 10,
+    })),
     weeklyHours: [
       { day: 'Mon', hours: 1.2 },
       { day: 'Tue', hours: 2.0 },
@@ -109,124 +194,28 @@ const dashboardState = {
       mostActiveHours: '4.2 hrs',
       preferredWindow: 'Evening, 6 PM - 10 PM',
     },
-  },
-  todaysPlan: {
-    completionPercent: 65,
-    tasks: [
-      { title: 'DSA - Arrays Practice', time: '9:00 AM', completed: true },
-      { title: 'DBMS - Assignment Draft', time: '11:00 AM', completed: true },
-      { title: 'OS - Read Chapter 4', time: '2:00 PM', completed: false },
-      { title: 'Discrete Math - Problem Set', time: '5:00 PM', completed: false },
-    ],
-  },
-  deadlines: [
-    {
-      title: 'DBMS Assignment',
-      date: 'May 20, 2026',
-      daysLeftLabel: '2 Days Left',
-      urgency: 'red',
-    },
-    {
-      title: 'DSA Project',
-      date: 'May 23, 2026',
-      daysLeftLabel: '5 Days Left',
-      urgency: 'amber',
-    },
-    {
-      title: 'OS Quiz',
-      date: 'May 25, 2026',
-      daysLeftLabel: '7 Days Left',
-      urgency: 'green',
-    },
-  ],
-  studyGoal: {
-    current: 128,
-    target: 200,
-    message: "You're doing great! Keep pushing forward. 💪",
-  },
-  attendance: {
+  };
+
+  const attendance = {
     overallPercent: 87,
     subtitle: 'Overall attendance this semester',
     classesThisWeek: { attended: 12, total: 14 },
-    classes: [
-      {
-        id: 'dsa',
-        name: 'Data Structures & Algorithms',
-        code: 'CS301',
-        schedule: 'Mon, Wed · 10:00 AM',
-        percent: 92,
-        sessionsAttended: 23,
-        sessionsTotal: 25,
-        status: 'present',
-      },
-      {
-        id: 'dbms',
-        name: 'Database Management Systems',
-        code: 'CS302',
-        schedule: 'Tue, Thu · 11:00 AM',
-        percent: 88,
-        sessionsAttended: 22,
-        sessionsTotal: 25,
-        status: 'present',
-      },
-      {
-        id: 'os',
-        name: 'Operating Systems',
-        code: 'CS303',
-        schedule: 'Mon, Fri · 2:00 PM',
-        percent: 76,
-        sessionsAttended: 19,
-        sessionsTotal: 25,
-        status: 'upcoming',
-      },
-      {
-        id: 'discrete',
-        name: 'Discrete Mathematics',
-        code: 'MA201',
-        schedule: 'Wed · 9:00 AM',
-        percent: 84,
-        sessionsAttended: 21,
-        sessionsTotal: 25,
-        status: 'absent',
-      },
-    ],
-  },
-  quickActions: [
+    classes: [],
+  };
+
+  const quickActions = [
     { label: 'Upload Notes', icon: 'Upload' },
     { label: 'Summarize PDF', icon: 'FileText' },
     { label: 'Generate Quiz', icon: 'HelpCircle' },
     { label: 'Flashcards', icon: 'Layers' },
     { label: 'Code Helper', icon: 'Code2' },
     { label: 'Study Planner', icon: 'CalendarDays' },
-  ],
-};
+  ];
 
-export default function Dashboard({ onNavigate }) {
-  const {
-    currentUser,
-    greeting,
-    notifications,
-    studyStreak,
-    hoursStudied,
-    topicsCovered,
-    quizzesTaken,
-    hero,
-    recentChats,
-    continueLearning,
-    studyOverview,
-    todaysPlan,
-    deadlines,
-    studyGoal,
-    attendance,
-    quickActions,
-  } = dashboardState;
-
-  const navItems = getNavItems('Dashboard');
   const metrics = [studyStreak, hoursStudied, topicsCovered, quizzesTaken];
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-[#070913] text-white font-sans">
-      {/* Left Sidebar */}
       <aside className="w-64 flex-shrink-0 flex flex-col bg-[#0c0f1d] border-r border-slate-900">
         <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-900/60">
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#6366f1] to-[#5b21b6] flex items-center justify-center flex-shrink-0">
@@ -237,16 +226,12 @@ export default function Dashboard({ onNavigate }) {
             <p className="text-slate-500 text-[11px]">Your AI Study Companion</p>
           </div>
         </div>
-
         <Navigation items={navItems} onNavigate={onNavigate} />
         <UserProfile user={currentUser} />
       </aside>
 
-      {/* Main content area */}
       <div className="flex flex-1 min-w-0">
-        {/* Center column */}
         <main className="flex-1 overflow-y-auto p-8 space-y-6">
-          {/* Header */}
           <div className="flex items-start justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold text-white">
@@ -255,11 +240,7 @@ export default function Dashboard({ onNavigate }) {
               <p className="text-slate-400 text-sm mt-1">{greeting.subtitle}</p>
             </div>
             <div className="flex items-center gap-3 flex-shrink-0">
-              <Input
-                placeholder="Search anything..."
-                icon={Search}
-                className="w-56"
-              />
+              <Input placeholder="Search anything..." icon={Search} className="w-56" />
               <button
                 type="button"
                 className="relative w-10 h-10 rounded-xl bg-[#0d1222] border border-slate-800/60 flex items-center justify-center hover:border-indigo-500/30 transition-colors"
@@ -275,7 +256,7 @@ export default function Dashboard({ onNavigate }) {
           </div>
 
           <HeroSearch hero={hero} />
-          <Sparklines metrics={metrics} />
+          {!loading && <Sparklines metrics={metrics} />}
 
           <ClassAttendance attendance={attendance} />
 
@@ -287,7 +268,6 @@ export default function Dashboard({ onNavigate }) {
           <StudyOverview data={studyOverview} />
         </main>
 
-        {/* Right utility column */}
         <aside className="w-96 flex-shrink-0 p-8 border-l border-slate-900/60 overflow-y-auto space-y-6">
           <TodaysPlan plan={todaysPlan} />
           <Deadlines deadlines={deadlines} />

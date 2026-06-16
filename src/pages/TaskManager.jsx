@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import AppShell from '../components/layout/AppShell';
 import TasksHeader from '../components/tasks/TasksHeader';
 import TasksViewControls from '../components/tasks/TasksViewControls';
@@ -14,108 +14,97 @@ import {
   filterTasks,
   sortTasksByPriority,
 } from '../components/tasks/taskUtils';
-
-const taskManagerState = {
-  page: {
-    title: 'Tasks & Goals',
-    subtitle: 'Plan your day, stay consistent, achieve your goals.',
-  },
-  notifications: { count: 3 },
-  activeDate: 'May 24, 2024',
-  totalStudyTime: '6h 30m',
-  monthlyOverview: { month: 'May', year: 2024, highlightDay: 24 },
-  taskItems: [
-    {
-      id: 1,
-      title: 'DBMS – Normalization (Chapter 3)',
-      subtitle: 'Database Management Systems',
-      category: 'study',
-      tag: 'Study',
-      priority: 'high',
-      time: '10:00 AM',
-      isCompleted: true,
-    },
-    {
-      id: 2,
-      title: 'Solve OS Process Synchronization Problems',
-      subtitle: 'Operating Systems',
-      category: 'study',
-      tag: 'Study',
-      priority: 'medium',
-      time: '1:00 PM',
-      isCompleted: true,
-    },
-    {
-      id: 3,
-      title: 'Review DSA Arrays Notes',
-      subtitle: 'Data Structures and Algorithms',
-      category: 'study',
-      tag: 'Study',
-      priority: 'high',
-      time: '3:00 PM',
-      isCompleted: false,
-    },
-    {
-      id: 4,
-      title: 'C++ STL vectors vs lists (Practice)',
-      subtitle: 'Data Structures and Algorithms',
-      category: 'study',
-      tag: 'Practice',
-      priority: 'medium',
-      time: '5:30 PM',
-      isCompleted: false,
-    },
-    {
-      id: 5,
-      title: 'Gym Workout',
-      subtitle: '',
-      category: 'personal',
-      tag: 'Personal',
-      priority: 'low',
-      time: '7:00 PM',
-      isCompleted: false,
-    },
-    {
-      id: 6,
-      title: "Read 20 pages of 'Clean Code'",
-      subtitle: '',
-      category: 'personal',
-      tag: 'Personal',
-      priority: 'low',
-      time: '8:30 PM',
-      isCompleted: false,
-    },
-    {
-      id: 7,
-      title: 'Revise Discrete Mathematics Formulas',
-      subtitle: 'Discrete Mathematics',
-      category: 'study',
-      tag: 'Study',
-      priority: 'medium',
-      time: '9:30 PM',
-      isCompleted: false,
-    },
-    {
-      id: 8,
-      title: "Plan tomorrow's schedule",
-      subtitle: '',
-      category: 'other',
-      tag: 'Other',
-      priority: 'low',
-      time: '10:00 PM',
-      isCompleted: false,
-    },
-  ],
-};
+import { getTasks, updateTask, createTask, deleteTask } from '../services/api';
 
 export default function TaskManager({ onNavigate }) {
-  const { page, notifications, activeDate, totalStudyTime, monthlyOverview } =
-    taskManagerState;
-
-  const [taskItems, setTaskItems] = useState(taskManagerState.taskItems);
+  const [taskItems, setTaskItems] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [primaryTab, setPrimaryTab] = useState('Tasks');
   const [planTab, setPlanTab] = useState('Daily Plan');
   const [activeFilter, setActiveFilter] = useState('all');
+
+  useEffect(() => {
+    getTasks()
+      .then((data) => {
+        setTaskItems(
+          data.map((t) => ({
+            id: t.id,
+            title: t.title,
+            subtitle: t.description || '',
+            category: 'study',
+            tag: 'Study',
+            priority: t.priority,
+            time: t.due_date
+              ? new Date(t.due_date).toLocaleTimeString('en-US', {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                })
+              : '',
+            isCompleted: t.status === 'completed',
+            due_date: t.due_date,
+          }))
+        );
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
+
+  const handleToggle = async (id) => {
+    const task = taskItems.find((t) => t.id === id);
+    if (!task) return;
+    const newStatus = task.isCompleted ? 'pending' : 'completed';
+    try {
+      await updateTask(id, { status: newStatus });
+      setTaskItems((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, isCompleted: !t.isCompleted } : t))
+      );
+    } catch (err) {
+      console.error('Failed to update task:', err);
+    }
+  };
+
+  const handleAddTask = async (taskData) => {
+    try {
+      const t = await createTask({
+        title: taskData.title,
+        description: '',
+        priority: taskData.priority,
+        status: 'pending',
+        due_date: taskData.dueDate,
+      });
+
+      setTaskItems((prev) => [
+        ...prev,
+        {
+          id: t.id,
+          title: t.title,
+          subtitle: t.description || '',
+          category: 'study',
+          tag: 'Study',
+          priority: t.priority,
+          time: t.due_date
+            ? new Date(t.due_date).toLocaleTimeString('en-US', {
+                hour: 'numeric',
+                minute: '2-digit',
+              })
+            : '',
+          isCompleted: t.status === 'completed',
+          due_date: t.due_date,
+        },
+      ]);
+    } catch (err) {
+      console.error('Failed to create task:', err);
+    }
+  };
+
+  const handleDeleteTask = async (id) => {
+    try {
+      await deleteTask(id);
+      setTaskItems((prev) => prev.filter((t) => t.id !== id));
+    } catch (err) {
+      console.error('Failed to delete task:', err);
+    }
+  };
 
   const stats = useMemo(() => deriveTaskStats(taskItems), [taskItems]);
 
@@ -124,10 +113,22 @@ export default function TaskManager({ onNavigate }) {
     return sortTasksByPriority(filtered);
   }, [taskItems, activeFilter]);
 
-  const handleToggle = (id) => {
-    setTaskItems((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, isCompleted: !t.isCompleted } : t))
-    );
+  const page = {
+    title: 'Tasks & Goals',
+    subtitle: 'Plan your day, stay consistent, achieve your goals.',
+  };
+
+  const notifications = { count: 3 };
+  const activeDate = new Date().toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  const totalStudyTime = `${stats.completed} completed`;
+  const monthlyOverview = {
+    month: new Date().toLocaleString('default', { month: 'long' }),
+    year: new Date().getFullYear(),
+    highlightDay: new Date().getDate(),
   };
 
   return (
@@ -149,14 +150,16 @@ export default function TaskManager({ onNavigate }) {
 
         <div className="flex gap-6 min-h-0">
           <div className="flex-1 min-w-0">
-            <TaskInputBar />
+            <TaskInputBar onAddTask={handleAddTask} />
             <TaskFilters
               activeFilter={activeFilter}
               onFilterChange={setActiveFilter}
               categoryCounts={stats.categoryCounts}
               total={stats.total}
             />
-            <TaskList tasks={displayedTasks} onToggle={handleToggle} />
+            {!loading && (
+              <TaskList tasks={displayedTasks} onToggle={handleToggle} onDelete={handleDeleteTask} />
+            )}
           </div>
 
           <aside className="w-96 flex-shrink-0 space-y-6">

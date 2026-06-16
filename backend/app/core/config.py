@@ -1,17 +1,31 @@
 import os
+from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Determine the directory where .env is located (root of backend folder)
+BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+env_path = os.path.join(BACKEND_DIR, ".env")
+
+# Safely load the .env file using python-dotenv
+if os.path.exists(env_path):
+    load_dotenv(dotenv_path=env_path)
+else:
+    load_dotenv()
 
 class Settings(BaseSettings):
     app_name: str = "Poko AI Backend"
     environment: str = "development"
     
-    # Allow GEMINI_API_KEY to be optional at startup so /health check endpoint works.
-    # We will validate the presence of the key in the service/router layer.
+    # Google Gemini API key configured from environment
     gemini_api_key: str | None = None
     
-    # Load from .env file if it exists, otherwise fall back to environment variables
+    # Supabase PostgreSQL connection string
+    # Example: postgresql://user:password@host:port/database
+    database_url: str | None = None
+    
+    # Model config to integrate environment variables and allow extra settings
     model_config = SettingsConfigDict(
-        env_file=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), ".env"),
+        env_file=env_path,
         env_file_encoding="utf-8",
         extra="ignore"
     )

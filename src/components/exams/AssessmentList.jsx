@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import AssessmentRow from './AssessmentRow';
 
-export default function AssessmentList({ assessments }) {
+export default function AssessmentList({ assessments, onDelete }) {
   return (
     <div className="bg-[#0d1222]/40 border border-slate-800/60 rounded-2xl p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -27,7 +27,7 @@ export default function AssessmentList({ assessments }) {
         {assessments.length === 0 ? (
           <p className="text-sm text-slate-500 py-8 text-center">No assessments in this view.</p>
         ) : (
-          assessments.map((a) => <AssessmentRow key={a.id} assessment={a} />)
+          assessments.map((a) => <AssessmentRow key={a.id} assessment={a} onDelete={onDelete} />)
         )}
       </div>
 

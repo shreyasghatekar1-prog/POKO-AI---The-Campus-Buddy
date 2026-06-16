@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import AppShell from '../components/layout/AppShell';
 import SettingsHeader from '../components/settings/SettingsHeader';
 import SettingsTabs from '../components/settings/SettingsTabs';
@@ -7,39 +7,7 @@ import AboutYouCard from '../components/settings/AboutYouCard';
 import AccountSecurityCard from '../components/settings/AccountSecurityCard';
 import PreferencesCard from '../components/settings/PreferencesCard';
 import AccountActionsCard from '../components/settings/AccountActionsCard';
-
-const settingsState = {
-  page: {
-    title: 'Settings',
-    subtitle: 'Manage your account, preferences and app settings.',
-  },
-  notifications: { count: 3 },
-  userProfile: {
-    fullName: 'Aryan Verma',
-    branch: 'Computer Science Engineering',
-    semester: '3rd Semester',
-    dateOfBirth: '2004-05-15',
-    emailAddress: 'aryan.verma@example.com',
-    avatarUrl: '',
-    bio: 'Passionate about problem solving and building cool tech! Always learning and exploring new things.',
-  },
-  interests: [
-    'Data Structures',
-    'AI & ML',
-    'Web Development',
-    'Competitive Programming',
-  ],
-  securitySettings: {
-    twoFactorAuth: false,
-    activeSessionsCount: 2,
-  },
-  preferences: {
-    studyReminders: true,
-    emailNotifications: true,
-    aiResponseStyle: 'Balanced',
-    language: 'English',
-  },
-};
+import { getUser, updateUser } from '../services/api';
 
 function PlaceholderTab({ name }) {
   return (
@@ -52,17 +20,50 @@ function PlaceholderTab({ name }) {
 }
 
 export default function Settings({ onNavigate }) {
-  const { page, notifications } = settingsState;
-
   const [activeTab, setActiveTab] = useState('Profile');
-  const [userProfile, setUserProfile] = useState(settingsState.userProfile);
-  const [interests, setInterests] = useState(settingsState.interests);
-  const [security, setSecurity] = useState(settingsState.securitySettings);
-  const [preferences, setPreferences] = useState(settingsState.preferences);
+  const [userProfile, setUserProfile] = useState(null);
+  const [interests, setInterests] = useState([
+    'Data Structures',
+    'AI & ML',
+    'Web Development',
+    'Competitive Programming',
+  ]);
+  const [security, setSecurity] = useState({
+    twoFactorAuth: false,
+    activeSessionsCount: 2,
+  });
+  const [preferences, setPreferences] = useState({
+    studyReminders: true,
+    emailNotifications: true,
+    aiResponseStyle: 'Balanced',
+    language: 'English',
+  });
   const [saveMessage, setSaveMessage] = useState('');
 
+  useEffect(() => {
+    getUser(1)
+      .then((data) => {
+        setUserProfile({
+          fullName: data.name,
+          branch: data.branch || '',
+          semester: data.semester || '',
+          dateOfBirth: data.dob || '',
+          emailAddress: data.email,
+          avatarUrl: '',
+          bio: data.bio || 'Passionate about problem solving and building cool tech!',
+        });
+      })
+      .catch(console.error);
+  }, []);
+
+  const page = {
+    title: 'Settings',
+    subtitle: 'Manage your account, preferences and app settings.',
+  };
+  const notifications = { count: 3 };
+
   const handleProfileChange = (field, value) => {
-    setUserProfile((prev) => ({ ...prev, [field]: value }));
+    setUserProfile((prev) => (prev ? { ...prev, [field]: value } : prev));
   };
 
   const handlePreferenceChange = (field, value) => {
@@ -79,14 +80,37 @@ export default function Settings({ onNavigate }) {
     }
   };
 
-  const handleSave = () => {
-    setSaveMessage('Changes saved successfully.');
-    setTimeout(() => setSaveMessage(''), 3000);
+  const handleSave = async () => {
+    if (!userProfile) return;
+    try {
+      await updateUser(1, {
+        name: userProfile.fullName,
+        email: userProfile.emailAddress,
+        branch: userProfile.branch,
+        semester: userProfile.semester,
+        dob: userProfile.dateOfBirth || null,
+      });
+      setSaveMessage('Changes saved successfully.');
+      setTimeout(() => setSaveMessage(''), 3000);
+    } catch (err) {
+      setSaveMessage('Failed to save. Please try again.');
+      setTimeout(() => setSaveMessage(''), 3000);
+    }
   };
 
   const showProfileLayout = activeTab === 'Profile';
   const showPreferencesLayout =
     activeTab === 'Preferences' || activeTab === 'Notifications';
+
+  if (!userProfile) {
+    return (
+      <AppShell activePage="Settings" onNavigate={onNavigate}>
+        <div className="p-8">
+          <p className="text-slate-400">Loading profile...</p>
+        </div>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell activePage="Settings" onNavigate={onNavigate}>

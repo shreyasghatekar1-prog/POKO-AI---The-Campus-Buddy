@@ -4,12 +4,12 @@ from datetime import datetime, date, time
 from typing import List, Dict, Any
 from app.core.database import get_db
 from app.models.database_models import Task, Exam, Course, Goal
-from app.models.schemas import TaskResponse, ExamResponse, CourseResponse, GoalResponse
+from app.models.schemas import DashboardResponse
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
-@router.get("", status_code=status.HTTP_200_OK)
-def get_dashboard_summary(db: Session = Depends(get_db)) -> Dict[str, Any]:
+@router.get("", response_model=DashboardResponse, status_code=status.HTTP_200_OK)
+def get_dashboard_summary(db: Session = Depends(get_db)):
     """
     Get aggregated dashboard information (today's tasks, upcoming exams, active courses, and study targets).
     Powers the frontend bento-grid dashboard summary widgets.

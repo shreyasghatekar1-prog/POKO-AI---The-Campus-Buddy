@@ -15,6 +15,7 @@ export function useVoiceAssistant() {
   const wakeWordRecRef = useRef(null);
   const queryRecRef = useRef(null);
   const silenceTimeoutRef = useRef(null);
+  const wakeWordTimeoutRef = useRef(null);
 
   // Sync refs with state
   useEffect(() => {
@@ -54,6 +55,7 @@ export function useVoiceAssistant() {
     } else {
       cleanupSpeech();
       setState('idle');
+      stateRef.current = 'idle';
       setTranscript('');
     }
   }, [isEnabled]);
@@ -61,9 +63,20 @@ export function useVoiceAssistant() {
   const cleanupSpeech = () => {
     stopSpeaking();
     
+    if (wakeWordTimeoutRef.current) {
+      clearTimeout(wakeWordTimeoutRef.current);
+      wakeWordTimeoutRef.current = null;
+    }
+
+    if (silenceTimeoutRef.current) {
+      clearTimeout(silenceTimeoutRef.current);
+      silenceTimeoutRef.current = null;
+    }
+
     if (wakeWordRecRef.current) {
       try {
         wakeWordRecRef.current.onend = null;
+        wakeWordRecRef.current.onerror = null;
         wakeWordRecRef.current.stop();
       } catch (e) {
         console.error('Error stopping wake word recognition:', e);
@@ -74,16 +87,12 @@ export function useVoiceAssistant() {
     if (queryRecRef.current) {
       try {
         queryRecRef.current.onend = null;
+        queryRecRef.current.onerror = null;
         queryRecRef.current.stop();
       } catch (e) {
         console.error('Error stopping query recognition:', e);
       }
       queryRecRef.current = null;
-    }
-
-    if (silenceTimeoutRef.current) {
-      clearTimeout(silenceTimeoutRef.current);
-      silenceTimeoutRef.current = null;
     }
   };
 
@@ -92,6 +101,7 @@ export function useVoiceAssistant() {
     if (!isEnabledRef.current) return;
     cleanupSpeech();
     setState('idle');
+    stateRef.current = 'idle'; // Synchronous state ref update
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SpeechRecognition();
@@ -123,13 +133,14 @@ export function useVoiceAssistant() {
       if (event.error === 'not-allowed') {
         setError('Microphone access denied. Please allow microphone permissions.');
         setIsEnabled(false);
+        isEnabledRef.current = false;
       }
     };
 
     recognition.onend = () => {
       // Keep listening if enabled and in idle state
       if (isEnabledRef.current && stateRef.current === 'idle') {
-        setTimeout(() => {
+        wakeWordTimeoutRef.current = setTimeout(() => {
           if (isEnabledRef.current && stateRef.current === 'idle') {
             try {
               recognition.start();
@@ -152,6 +163,7 @@ export function useVoiceAssistant() {
   const triggerQueryListening = () => {
     cleanupSpeech();
     setState('listening');
+    stateRef.current = 'listening'; // Synchronous state ref update
     setTranscript('Listening...');
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -201,7 +213,7 @@ export function useVoiceAssistant() {
         processQuery(query);
       } else {
         setTranscript('I did not catch that.');
-        setTimeout(() => {
+        wakeWordTimeoutRef.current = setTimeout(() => {
           if (isEnabledRef.current) {
             startWakeWordListening();
           }
@@ -227,6 +239,7 @@ export function useVoiceAssistant() {
   // 3. API CALL & PROCESSING
   const processQuery = async (queryText) => {
     setState('processing');
+    stateRef.current = 'processing'; // Synchronous state ref update
     setTranscript(`Analyzing: "${queryText}"`);
 
     try {
@@ -251,7 +264,8 @@ export function useVoiceAssistant() {
       console.error('Error fetching chat response:', err);
       setError('Failed to reach backend server. Make sure FastAPI server is running.');
       setState('idle');
-      setTimeout(() => {
+      stateRef.current = 'idle';
+      wakeWordTimeoutRef.current = setTimeout(() => {
         if (isEnabledRef.current) {
           startWakeWordListening();
         }
@@ -263,6 +277,7 @@ export function useVoiceAssistant() {
   const playVoiceOutput = (textToSpeak) => {
     cleanupSpeech(); // Stop all speech recognition to prevent feedback loop
     setState('speaking');
+    stateRef.current = 'speaking'; // Synchronous state ref update
 
     speak(
       textToSpeak,
@@ -275,6 +290,7 @@ export function useVoiceAssistant() {
           startWakeWordListening();
         } else {
           setState('idle');
+          stateRef.current = 'idle';
         }
       }
     );
@@ -285,11 +301,16 @@ export function useVoiceAssistant() {
     if (!isSupported) return;
     setError(null);
     setIsEnabled(true);
+    isEnabledRef.current = true; // Synchronous state ref update
     triggerQueryListening();
   };
 
   const toggleAssistant = () => {
-    setIsEnabled((prev) => !prev);
+    setIsEnabled((prev) => {
+      const newVal = !prev;
+      isEnabledRef.current = newVal; // Synchronous state ref update
+      return newVal;
+    });
   };
 
   return {

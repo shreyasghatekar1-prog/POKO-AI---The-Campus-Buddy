@@ -1,170 +1,153 @@
+import { useState, useRef, useEffect } from 'react';
 import ChatSidebar from '../components/chat/ChatSidebar';
 import ChatHeader from '../components/chat/ChatHeader';
 import MessageBubble from '../components/chat/MessageBubble';
 import SuggestionPills from '../components/chat/SuggestionPills';
 import ChatInput from '../components/chat/ChatInput';
+import { sendMessage } from '../services/api';
 
-const chatState = {
-  currentUser: {
+export default function AIChat({ onNavigate }) {
+  const [messages, setMessages] = useState([
+    {
+      id: 1,
+      sender: 'ai',
+      text: "Hello! I'm Poko AI, your intelligent academic assistant. Ask me anything about your courses, tasks, exams, or studies! 🎓",
+      timestamp: new Date().toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+      }),
+    },
+  ]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [inputValue, setInputValue] = useState('');
+
+  const currentUser = {
     name: 'User',
     firstName: 'User',
     major: 'Major Here',
     avatarUrl: '',
-  },
-  notifications: { count: 3 },
-  currentConversation: {
-    id: 'dp_example',
-    title: 'Explain dynamic programming with example',
-    messages: [
-      {
-        id: 1,
-        sender: 'user',
-        text: 'Hi Poko AI, can you explain dynamic programming with a simple example?',
-        timestamp: '10:30 AM',
-        status: 'sent',
-      },
-      {
-        id: 2,
-        sender: 'ai',
-        avatarUrl: '/poko_ai_mascot.svg',
-        text:
-          'Hello User! 👋\n\nDynamic Programming (DP) is a method for solving complex problems by breaking them down into simpler subproblems and storing their results to avoid redundant computations.\n\nKey idea:\n- Break the problem into overlapping subproblems.\n- Solve each subproblem once.\n- Store the results (memoization or tabulation).\n\nExample: Fibonacci Sequence\nFind the nth Fibonacci number.\nNaive recursion has exponential time complexity.\nWith DP, we store the results of subproblems.',
-        timestamp: '10:31 AM',
-      },
-      {
-        id: 3,
-        sender: 'user',
-        text: 'Can you show the code for fibonacci using dp?',
-        timestamp: '10:32 AM',
-        status: 'received',
-      },
-      {
-        id: 4,
-        sender: 'ai',
-        avatarUrl: '/poko_ai_mascot.svg',
-        type: 'code',
-        codeBlock: {
-          language: 'Python',
-          code: `def fib(n):
-    dp = [0] * (n + 1)
-    dp[0] = 0
-    dp[1] = 1
-    for i in range(2, n + 1):
-        dp[i] = dp[i-1] + dp[i-2]
-    return dp[n]`,
-          title: "Sure! Here's the code using tabulation approach:",
-          copyable: true,
-          complexity: {
-            time: 'Time Complexity: O(n)',
-            space: 'Space Complexity: O(n)',
-          },
-        },
-        timestamp: '10:33 AM',
-      },
-    ],
-  },
-  recentConversations: {
+  };
+
+  const notifications = { count: 3 };
+
+  const recentConversations = {
     today: [
       {
-        id: 'dp_example',
-        title: 'Explain dynamic programming...',
-        timestamp: '10:30 AM',
-      },
-      {
-        id: 'binary_search',
-        title: 'Time complexity of Binary Search',
-        timestamp: '9:15 AM',
-      },
-      {
-        id: 'db_norm',
-        title: 'Database Normalization',
-        timestamp: '8:45 AM',
+        id: 'current',
+        title: messages.length > 1 ? messages[messages.length - 1].text.substring(0, 30) + '...' : 'New Chat',
+        timestamp: new Date().toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+        }),
       },
     ],
-    yesterday: [
-      {
-        id: 'os_layers',
-        title: 'Operating System Layers',
-        timestamp: 'Yesterday',
-      },
-      {
-        id: 'ai_ml_dl',
-        title: 'Difference between AI, ML and DL',
-        timestamp: 'Yesterday',
-      },
-      {
-        id: 'os_memory',
-        title: 'How does memory management work?',
-        timestamp: 'Yesterday',
-      },
-    ],
-    earlier: [
-      {
-        id: 'cpp_stl',
-        title: 'C++ STL vectors vs lists',
-        timestamp: 'May 20',
-      },
-      {
-        id: 'python_comp',
-        title: 'Python list comprehension',
-        timestamp: 'May 19',
-      },
-      {
-        id: 'neural_net',
-        title: 'What is a Neural Network?',
-        timestamp: 'May 18',
-      },
-      {
-        id: 'coding_speed',
-        title: 'Tips to improve coding speed',
-        timestamp: 'May 17',
-      },
-    ],
-  },
-  suggestionPills: [
-    'Explain with memoization',
-    'Compare tabulation vs memoization',
-    'More DP examples',
-  ],
-  inputPlaceholder: 'Ask Poko AI anything...',
-};
+    yesterday: [],
+    earlier: [],
+  };
 
-export default function AIChat({ onNavigate }) {
-  const {
-    currentUser,
-    notifications,
-    currentConversation,
-    recentConversations,
-    suggestionPills,
-    inputPlaceholder,
-  } = chatState;
+  const suggestionPills = messages.length <= 1
+    ? [
+        "What's my plan today?",
+        'What exams are coming up?',
+        'How am I doing in DBMS?',
+        'Explain recursion simply',
+      ]
+    : [];
+
+  const handleSend = async (text) => {
+    const userMsg = text || inputValue;
+    if (!userMsg.trim() || isLoading) return;
+
+    const timestamp = new Date().toLocaleTimeString('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+
+    const userMessage = {
+      id: Date.now(),
+      sender: 'user',
+      text: userMsg,
+      timestamp,
+      status: 'sent',
+    };
+
+    setMessages((prev) => [...prev, userMessage]);
+    setInputValue('');
+    setIsLoading(true);
+
+    try {
+      const data = await sendMessage(userMsg);
+
+      const aiMessage = {
+        id: Date.now() + 1,
+        sender: 'ai',
+        text: data.response,
+        timestamp: new Date().toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+        }),
+      };
+
+      setMessages((prev) => [...prev, aiMessage]);
+    } catch (err) {
+      const errorMessage = {
+        id: Date.now() + 1,
+        sender: 'ai',
+        text: `I'm having trouble connecting to my backend. Please make sure the FastAPI server is running. Error: ${err.message}`,
+        timestamp: new Date().toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+        }),
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handlePillClick = (pill) => {
+    handleSend(pill);
+  };
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-[#070913] text-white font-sans">
       <ChatSidebar
         currentUser={currentUser}
         recentConversations={recentConversations}
-        activeConversationId={currentConversation.id}
+        activeConversationId="current"
         notificationCount={notifications.count}
         onNavigate={onNavigate}
       />
 
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <div className="flex flex-col flex-1 min-h-0 p-8">
-          <ChatHeader title={currentConversation.title} />
+          <ChatHeader title={messages.length > 1 ? 'Chat with Poko AI' : 'New Conversation'} />
 
           <div className="flex-1 overflow-y-auto min-h-0 pr-2 -mr-2">
-            {currentConversation.messages.map((message) => (
+            {messages.map((message) => (
               <MessageBubble
                 key={message.id}
                 message={message}
                 firstName={currentUser.firstName}
               />
             ))}
+            {isLoading && (
+              <div className="flex items-center gap-2 text-slate-400 text-sm mt-2 ml-12">
+                <div className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '0ms' }} />
+                <div className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '150ms' }} />
+                <div className="w-2 h-2 rounded-full bg-indigo-500 animate-bounce" style={{ animationDelay: '300ms' }} />
+              </div>
+            )}
           </div>
 
-          <SuggestionPills suggestions={suggestionPills} />
-          <ChatInput placeholder={inputPlaceholder} />
+          <SuggestionPills suggestions={suggestionPills} onPillClick={handlePillClick} />
+          <ChatInput
+            placeholder="Ask Poko AI anything..."
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            onSend={() => handleSend()}
+            disabled={isLoading}
+          />
         </div>
       </main>
     </div>

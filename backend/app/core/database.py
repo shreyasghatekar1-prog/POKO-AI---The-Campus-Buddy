@@ -2,11 +2,12 @@ import os
 from datetime import datetime, timedelta
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
+from app.core.config import settings
 
 # 1. DATABASE CONNECTION URL CONFIGURATION
-# If DATABASE_URL is set in environment (e.g. Supabase), we use it. 
+# If DATABASE_URL is set in config (via .env or env variable, e.g. Supabase), we use it. 
 # Otherwise, we fallback to a local SQLite database file named 'poko.db'
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = settings.database_url or os.getenv("DATABASE_URL")
 
 if not DATABASE_URL:
     # Get backend project root path to keep poko.db in backend root
@@ -42,7 +43,7 @@ def init_db():
     # Run seeder scripts to populate initial demo records
     db = SessionLocal()
     try:
-        from app.models.database_models import User, Course, Task, Goal, Exam
+        from app.models.database_models import User, Course, Task, Goal, Exam, Chat, Message
         
         # Check if default user exists, if not seed the database
         if db.query(User).count() == 0:
@@ -147,6 +148,22 @@ def init_db():
                 )
             ]
             db.add_all(exams)
+            db.commit()
+
+            # Seed default chat and message history
+            default_chat = Chat(
+                user_id=1,
+                title="Dynamic Programming Explanation"
+            )
+            db.add(default_chat)
+            db.commit()
+            db.refresh(default_chat)
+
+            chat_messages = [
+                Message(chat_id=default_chat.id, sender="user", text="Explain Dynamic Programming"),
+                Message(chat_id=default_chat.id, sender="ai", text="Dynamic Programming is an optimization technique used to solve complex problems by breaking them down into simpler subproblems...")
+            ]
+            db.add_all(chat_messages)
             
             db.commit()
             print("Database seeding completed successfully.")
