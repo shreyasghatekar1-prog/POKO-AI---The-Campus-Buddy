@@ -12,25 +12,8 @@ export default function HeroSearch({ hero, onNavigate }) {
     setQuery('');
   };
 
-<<<<<<< Updated upstream
-export default function HeroSearch({ hero, onSearch }) {
-  const [query, setQuery] = useState('');
 
-  const handleSearch = () => {
-    if (query.trim()) {
-      onSearch?.(query);
-      setQuery('');
-    }
-  };
 
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') {
-      handleSearch();
-    }
-  };
-
-=======
->>>>>>> Stashed changes
   return (
     <div className="bg-[#0d1222] border border-indigo-950/40 rounded-2xl sm:rounded-3xl p-5 sm:p-8 relative overflow-hidden">
       <div className="hidden sm:block absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 pointer-events-none">
@@ -55,19 +38,12 @@ export default function HeroSearch({ hero, onSearch }) {
             placeholder={hero.placeholder}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-<<<<<<< Updated upstream
-            onKeyDown={handleKeyDown}
-            className="flex-1 bg-[#0c0f1d] border border-slate-800/60 rounded-2xl px-5 py-3.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-indigo-500/50"
-          />
-          <button
-            type="button"
-            onClick={handleSearch}
-=======
+
             className="flex-1 bg-[#0c0f1d] border border-slate-800/60 rounded-2xl px-5 py-3.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-indigo-500/50"
           />
           <button
             type="submit"
->>>>>>> Stashed changes
+
             className="w-11 h-11 rounded-full bg-[#5b21b6] hover:bg-[#6d28d9] flex items-center justify-center flex-shrink-0 transition-colors"
           >
             <ArrowUp className="w-5 h-5 text-white" />
@@ -79,11 +55,9 @@ export default function HeroSearch({ hero, onSearch }) {
             <button
               key={pill}
               type="button"
-<<<<<<< Updated upstream
-              onClick={() => onSearch?.(pill)}
-=======
+
               onClick={() => submit(pill)}
->>>>>>> Stashed changes
+
               className="px-3 py-1.5 rounded-full text-xs text-slate-300 bg-[#0c0f1d] border border-slate-800/60 hover:border-indigo-500/40 hover:text-white transition-colors"
             >
               {pill}
