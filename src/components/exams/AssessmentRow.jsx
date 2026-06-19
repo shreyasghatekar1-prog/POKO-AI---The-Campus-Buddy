@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Bell,
   BookOpen,
@@ -17,7 +18,7 @@ const typeIcons = {
   Quiz: ClipboardList,
 };
 
-export default function AssessmentRow({ assessment, onDelete }) {
+export default function AssessmentRow({ assessment, onDelete, isReminderActive, onToggleReminder }) {
   const styles = TYPE_STYLES[assessment.type] ?? TYPE_STYLES['Theory Exam'];
   const Icon = typeIcons[assessment.type] ?? BookOpen;
   const daysLeftClass = getDaysLeftStyle(assessment.daysLeftInt);
@@ -50,7 +51,13 @@ export default function AssessmentRow({ assessment, onDelete }) {
         <span className={`text-xs font-medium ${daysLeftClass}`}>{assessment.daysLeftText}</span>
         <button
           type="button"
-          className="p-2 rounded-lg text-slate-500 hover:text-[#a855f7] hover:bg-[#6366f1]/10 transition-colors"
+          onClick={() => {
+            onToggleReminder?.(assessment.id);
+            alert(isReminderActive ? `Reminder removed for ${assessment.title}` : `Reminder set for ${assessment.title}`);
+          }}
+          className={`p-2 rounded-lg transition-colors hover:bg-[#6366f1]/10 ${
+            isReminderActive ? 'text-[#a855f7]' : 'text-slate-500 hover:text-[#a855f7]'
+          }`}
           aria-label="Set reminder"
         >
           <Bell className="w-4 h-4" />
@@ -65,7 +72,8 @@ export default function AssessmentRow({ assessment, onDelete }) {
         </button>
         <button
           type="button"
-          className="p-1 text-slate-500 hover:text-white transition-colors"
+          onClick={() => alert(`Assessment Details:\n\nTitle: ${assessment.title}\nType: ${assessment.type}\nDate: ${assessment.date}\nTime: ${assessment.timeWindow}\nLocation: ${assessment.subtitle}`)}
+          className="p-1 text-slate-500 hover:text-white transition-colors cursor-pointer"
           aria-label="Options"
         >
           <MoreVertical className="w-4 h-4" />

@@ -5,9 +5,17 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const LEGEND_TYPES = ['Theory Exam', 'Lab Exam', 'Viva', 'Quiz'];
 
 export default function AssessmentCalendar({ assessments, month, year }) {
-  const markers = getCalendarMarkers(assessments);
-  const firstDayOffset = 3;
-  const daysInMonth = 31;
+  const markers = getCalendarMarkers(assessments, month);
+
+  const monthMap = {
+    january: 0, february: 1, march: 2, april: 3, may: 4, june: 5,
+    july: 6, august: 7, september: 8, october: 9, november: 10, december: 11
+  };
+  const monthIdx = monthMap[month?.toLowerCase()] ?? new Date().getMonth();
+  const yearVal = year ?? new Date().getFullYear();
+
+  const firstDayOffset = new Date(yearVal, monthIdx, 1).getDay();
+  const daysInMonth = new Date(yearVal, monthIdx + 1, 0).getDate();
 
   const cells = [];
   for (let i = 0; i < firstDayOffset; i += 1) cells.push(null);

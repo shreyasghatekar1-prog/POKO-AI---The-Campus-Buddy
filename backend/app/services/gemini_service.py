@@ -3,7 +3,7 @@ from google import genai
 from google.genai import types
 from google.genai.errors import APIError
 from app.core.config import settings
-from app.services.db_service import get_today_tasks, get_upcoming_exams, get_course_progress, get_goals
+from app.services.db_service import get_today_tasks, get_upcoming_exams, get_course_progress, get_goals, get_pending_tasks, get_high_priority_tasks
 
 logger = logging.getLogger("poko_ai.gemini_service")
 
@@ -36,6 +36,14 @@ class GeminiService:
         prompt_lower = prompt.lower()
         
         # Check for database-related questions
+        if "pending" in prompt_lower:
+            tasks_info = get_pending_tasks()
+            return f"{tasks_info}"
+
+        if "highest priority" in prompt_lower or "high priority" in prompt_lower or "highest-priority" in prompt_lower:
+            tasks_info = get_high_priority_tasks()
+            return f"{tasks_info}"
+
         if "task" in prompt_lower or "schedule" in prompt_lower or "todo" in prompt_lower or "plan" in prompt_lower:
             tasks_info = get_today_tasks()
             return f"Here is your schedule and tasks for today:\n\n{tasks_info}\n\nLet me know if you want help with any specific topic!"
@@ -490,7 +498,7 @@ class GeminiService:
             )
             
             # Register python functions as tools
-            tools_list = [get_today_tasks, get_upcoming_exams, get_course_progress, get_goals]
+            tools_list = [get_today_tasks, get_upcoming_exams, get_course_progress, get_goals, get_pending_tasks, get_high_priority_tasks]
             
             # Initial prompt call with tools configured
             config = types.GenerateContentConfig(
@@ -518,6 +526,10 @@ class GeminiService:
                     # Run the matching database query function
                     if func_name == "get_today_tasks":
                         result_str = get_today_tasks()
+                    elif func_name == "get_pending_tasks":
+                        result_str = get_pending_tasks()
+                    elif func_name == "get_high_priority_tasks":
+                        result_str = get_high_priority_tasks()
                     elif func_name == "get_upcoming_exams":
                         result_str = get_upcoming_exams()
                     elif func_name == "get_course_progress":

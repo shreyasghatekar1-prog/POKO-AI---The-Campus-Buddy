@@ -58,6 +58,15 @@ class TaskBase(BaseModel):
     priority: str = Field("medium", description="Priority must be low, medium, or high")
     status: str = Field("pending", description="Status must be pending or completed")
     due_date: Optional[datetime] = None
+    category: Optional[str] = Field("other", description="Category must be study, personal, or other")
+
+    @field_validator("category")
+    @classmethod
+    def validate_category(cls, v: str) -> str:
+        v_lowered = v.lower()
+        if v_lowered not in ("study", "personal", "other"):
+            raise ValueError("Category must be one of: 'study', 'personal', 'other'")
+        return v_lowered
 
     @field_validator("priority")
     @classmethod
@@ -119,6 +128,16 @@ class GoalBase(BaseModel):
     title: str = Field(..., min_length=1, description="Title is required")
     target_value: int = Field(..., gt=0, description="Target value must be greater than 0")
     current_value: int = Field(0, ge=0, description="Current value must be greater than or equal to 0")
+    deadline: Optional[datetime] = None
+    status: str = Field("in_progress", description="Status must be in_progress or completed")
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: str) -> str:
+        v_lowered = v.lower()
+        if v_lowered not in ("in_progress", "completed"):
+            raise ValueError("Status must be one of: 'in_progress', 'completed'")
+        return v_lowered
 
 class GoalCreate(GoalBase):
     pass
@@ -127,6 +146,18 @@ class GoalUpdate(BaseModel):
     title: Optional[str] = None
     target_value: Optional[int] = Field(None, gt=0)
     current_value: Optional[int] = Field(None, ge=0)
+    deadline: Optional[datetime] = None
+    status: Optional[str] = None
+
+    @field_validator("status")
+    @classmethod
+    def validate_status(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None:
+            v_lowered = v.lower()
+            if v_lowered not in ("in_progress", "completed"):
+                raise ValueError("Status must be one of: 'in_progress', 'completed'")
+            return v_lowered
+        return v
 
 class GoalResponse(GoalBase):
     id: int

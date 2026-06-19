@@ -73,7 +73,14 @@ def init_db():
             
             # Seed Goals
             goals = [
-                Goal(user_id=1, title="Total Study Hours Target", target_value=200, current_value=128)
+                Goal(
+                    user_id=1,
+                    title="Total Study Hours Target",
+                    target_value=200,
+                    current_value=128,
+                    status="in_progress",
+                    deadline=datetime.now() + timedelta(days=30)
+                )
             ]
             db.add_all(goals)
 
@@ -86,7 +93,8 @@ def init_db():
                     description="Study 1NF, 2NF, 3NF and BCNF dependencies",
                     priority="high",
                     status="completed",
-                    due_date=today
+                    due_date=today,
+                    category="study"
                 ),
                 Task(
                     user_id=1,
@@ -94,7 +102,8 @@ def init_db():
                     description="Practice Semaphores and Producer-Consumer bounds",
                     priority="medium",
                     status="completed",
-                    due_date=today
+                    due_date=today,
+                    category="study"
                 ),
                 Task(
                     user_id=1,
@@ -102,7 +111,8 @@ def init_db():
                     description="Go over search/insert complexities in dynamic arrays",
                     priority="high",
                     status="pending",
-                    due_date=today
+                    due_date=today,
+                    category="study"
                 ),
                 Task(
                     user_id=1,
@@ -110,7 +120,8 @@ def init_db():
                     description="Implement vector operations vs linked lists side-by-side",
                     priority="medium",
                     status="pending",
-                    due_date=today
+                    due_date=today,
+                    category="study"
                 ),
                 Task(
                     user_id=1,
@@ -118,7 +129,8 @@ def init_db():
                     description="Write down Permutation and Combinatorics rules",
                     priority="medium",
                     status="pending",
-                    due_date=today
+                    due_date=today,
+                    category="study"
                 )
             ]
             db.add_all(tasks)

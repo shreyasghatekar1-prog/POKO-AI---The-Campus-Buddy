@@ -25,7 +25,8 @@ def create_task(task: TaskCreate, db: Session = Depends(get_db)):
         description=task.description,
         priority=task.priority,
         status=task.status,
-        due_date=task.due_date
+        due_date=task.due_date,
+        category=task.category
     )
     db.add(db_task)
     db.commit()

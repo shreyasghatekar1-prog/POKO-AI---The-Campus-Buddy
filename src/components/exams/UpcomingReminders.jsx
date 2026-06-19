@@ -9,13 +9,14 @@ const typeIcons = {
   Quiz: ClipboardList,
 };
 
-export default function UpcomingReminders({ reminders }) {
+export default function UpcomingReminders({ reminders, onViewAll, remindersEnabled, onToggleReminder }) {
   return (
     <Card title="Upcoming Reminders">
       <div className="flex justify-end -mt-8 mb-3">
         <button
           type="button"
-          className="text-xs text-[#a855f7] hover:text-[#c084fc] transition-colors"
+          onClick={onViewAll}
+          className="text-xs text-[#a855f7] hover:text-[#c084fc] transition-colors cursor-pointer"
         >
           View All
         </button>
@@ -25,6 +26,7 @@ export default function UpcomingReminders({ reminders }) {
           const styles = TYPE_STYLES[item.type] ?? TYPE_STYLES['Theory Exam'];
           const Icon = typeIcons[item.type] ?? BookOpen;
           const countdown = getReminderCountdown(item.daysLeftInt, item.daysLeftText);
+          const isReminderActive = remindersEnabled?.includes(item.id);
 
           return (
             <li
@@ -47,8 +49,16 @@ export default function UpcomingReminders({ reminders }) {
               </span>
               <button
                 type="button"
-                className="p-1.5 rounded-lg text-[#a855f7] bg-[#6366f1]/15 hover:bg-[#6366f1]/25 transition-colors flex-shrink-0"
-                aria-label="Reminder active"
+                onClick={() => {
+                  onToggleReminder?.(item.id);
+                  alert(isReminderActive ? `Reminder removed for ${item.title}` : `Reminder set for ${item.title}`);
+                }}
+                className={`p-1.5 rounded-lg transition-colors flex-shrink-0 ${
+                  isReminderActive
+                    ? 'text-[#a855f7] bg-[#6366f1]/15 hover:bg-[#6366f1]/25'
+                    : 'text-slate-500 hover:text-[#a855f7] hover:bg-[#6366f1]/10'
+                }`}
+                aria-label="Toggle reminder"
               >
                 <Bell className="w-3.5 h-3.5" />
               </button>

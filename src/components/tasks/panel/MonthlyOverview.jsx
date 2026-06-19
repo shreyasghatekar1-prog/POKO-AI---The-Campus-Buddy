@@ -1,44 +1,73 @@
 import Card from '../../ui/Card';
 
 const LEGEND = [
-  { label: 'High Completion', color: 'bg-emerald-500' },
-  { label: 'Medium', color: 'bg-orange-500' },
-  { label: 'Low', color: 'bg-red-500' },
-  { label: 'No Data', color: 'bg-slate-600' },
+  { label: 'Completed', color: 'bg-emerald-500/60' },
+  { label: 'Pending', color: 'bg-orange-500/60' },
+  { label: 'Overdue', color: 'bg-red-500/60' },
+  { label: 'No Tasks', color: 'bg-slate-700/50' },
 ];
-
-const HEATMAP = [
-  null, null, null, 1, 2, 3, 0,
-  1, 2, 3, 2, 1, 0, null,
-  2, 3, 3, 2, 1, 2, 3,
-  1, 2, 2, 3, 3, 2, 1,
-  0, 1, 2, 3, 3, 2, 1,
-];
-
-const heatColors = {
-  0: 'bg-slate-700/50',
-  1: 'bg-red-500/60',
-  2: 'bg-orange-500/60',
-  3: 'bg-emerald-500/60',
-};
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
-export default function MonthlyOverview({ month, year, highlightDay }) {
-  const daysInMonth = 31;
-  const firstDayOffset = 3;
+export default function MonthlyOverview({ tasks = [], currentDate, onSelectDate }) {
+  const dateObj = currentDate || new Date();
+  const year = dateObj.getFullYear();
+  const month = dateObj.getMonth();
+
+  const firstDayOffset = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
 
   const cells = [];
-  for (let i = 0; i < firstDayOffset; i += 1) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d += 1) {
-    const heat = HEATMAP[d - 1] ?? 0;
-    cells.push({ day: d, heat });
+  // Offset cells
+  for (let i = 0; i < firstDayOffset; i += 1) {
+    cells.push(null);
   }
+
+  // Active days cells
+  const now = new Date();
+  for (let d = 1; d <= daysInMonth; d += 1) {
+    const dayDateObj = new Date(year, month, d);
+    
+    // Find all tasks for this specific day
+    const dayTasks = tasks.filter((t) => {
+      if (!t.due_date) return false;
+      const tDate = new Date(t.due_date);
+      return (
+        tDate.getFullYear() === year &&
+        tDate.getMonth() === month &&
+        tDate.getDate() === d
+      );
+    });
+
+    let status = 'none'; // 'none' | 'completed' | 'overdue' | 'pending'
+    if (dayTasks.length > 0) {
+      const allCompleted = dayTasks.every((t) => t.isCompleted);
+      if (allCompleted) {
+        status = 'completed';
+      } else {
+        const hasOverdue = dayTasks.some(
+          (t) => !t.isCompleted && new Date(t.due_date) < now
+        );
+        status = hasOverdue ? 'overdue' : 'pending';
+      }
+    }
+
+    cells.push({ day: d, status, date: dayDateObj });
+  }
+
+  const heatColors = {
+    none: 'bg-slate-700/30 text-slate-500 hover:bg-slate-700/50',
+    completed: 'bg-emerald-500/60 text-white font-semibold hover:bg-emerald-500/80',
+    pending: 'bg-orange-500/60 text-white font-semibold hover:bg-orange-500/80',
+    overdue: 'bg-red-500/60 text-white font-semibold hover:bg-red-500/80',
+  };
+
+  const formattedMonth = dateObj.toLocaleString('default', { month: 'long' });
 
   return (
     <Card title="Monthly Overview">
       <p className="text-sm font-medium text-white mb-3">
-        {month} {year}
+        {formattedMonth} {year}
       </p>
       <div className="grid grid-cols-7 gap-1 mb-2">
         {WEEKDAYS.map((d, i) => (
@@ -48,25 +77,29 @@ export default function MonthlyOverview({ month, year, highlightDay }) {
         ))}
         {cells.map((cell, i) =>
           cell ? (
-            <div
+            <button
               key={i}
-              className={`aspect-square rounded-md flex items-center justify-center text-[10px] font-medium ${
-                cell.day === highlightDay
-                  ? 'bg-[#6366f1] text-white ring-2 ring-indigo-400/50'
-                  : `${heatColors[cell.heat]} text-slate-300`
+              type="button"
+              onClick={() => onSelectDate?.(cell.date)}
+              className={`aspect-square rounded-md flex items-center justify-center text-[10px] font-medium transition-all ${
+                cell.day === dateObj.getDate() &&
+                cell.date.getMonth() === dateObj.getMonth() &&
+                cell.date.getFullYear() === dateObj.getFullYear()
+                  ? 'bg-[#6366f1] text-white ring-2 ring-indigo-400/50 scale-105'
+                  : `${heatColors[cell.status]}`
               }`}
             >
               {cell.day}
-            </div>
+            </button>
           ) : (
             <div key={i} />
           )
         )}
       </div>
-      <div className="flex flex-wrap gap-3 pt-3 border-t border-slate-800/40">
+      <div className="flex flex-wrap gap-2 pt-3 border-t border-slate-800/40">
         {LEGEND.map((item) => (
-          <span key={item.label} className="flex items-center gap-1.5 text-[10px] text-slate-500">
-            <span className={`w-2 h-2 rounded-full ${item.color}`} />
+          <span key={item.label} className="flex items-center gap-1 text-[9px] text-slate-500">
+            <span className={`w-1.5 h-1.5 rounded-full ${item.color}`} />
             {item.label}
           </span>
         ))}

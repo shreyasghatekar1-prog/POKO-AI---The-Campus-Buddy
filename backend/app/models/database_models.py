@@ -33,6 +33,7 @@ class Task(Base):
     priority = Column(String(50), default="medium")  # 'low', 'medium', 'high'
     status = Column(String(50), default="pending")  # 'pending', 'completed'
     due_date = Column(DateTime(timezone=True))
+    category = Column(String(50), default="other")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 class Goal(Base):
@@ -43,6 +44,8 @@ class Goal(Base):
     title = Column(String(255), nullable=False)
     target_value = Column(Integer, nullable=False)
     current_value = Column(Integer, default=0)
+    deadline = Column(DateTime(timezone=True))
+    status = Column(String(50), default="in_progress")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 class Exam(Base):

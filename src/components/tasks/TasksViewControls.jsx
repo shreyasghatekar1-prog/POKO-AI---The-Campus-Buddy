@@ -6,6 +6,8 @@ export default function TasksViewControls({
   planTab,
   onPlanTabChange,
   activeDate,
+  onPrev,
+  onNext,
 }) {
   return (
     <div className="space-y-4 mb-6">
@@ -59,16 +61,18 @@ export default function TasksViewControls({
         <div className="flex items-center gap-2 text-sm text-white">
           <button
             type="button"
-            className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors"
-            aria-label="Previous day"
+            onClick={onPrev}
+            className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors animate-none"
+            aria-label="Previous step"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <span className="font-medium px-2">{activeDate}</span>
           <button
             type="button"
-            className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors"
-            aria-label="Next day"
+            onClick={onNext}
+            className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white transition-colors animate-none"
+            aria-label="Next step"
           >
             <ChevronRight className="w-4 h-4" />
           </button>

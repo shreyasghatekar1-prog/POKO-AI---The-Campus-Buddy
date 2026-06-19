@@ -121,3 +121,63 @@ def get_goals() -> str:
         return f"Error retrieving goals: {str(e)}"
     finally:
         db.close()
+
+
+def get_pending_tasks() -> str:
+    """
+    Retrieves the list of all pending tasks.
+    Use this when the user asks what tasks are pending, or what is left to do.
+    """
+    db: Session = get_db_session()
+    try:
+        tasks = db.query(Task).filter(
+            Task.user_id == 1,
+            Task.status == "pending"
+        ).order_by(Task.due_date.asc().nullslast()).all()
+        
+        if not tasks:
+            return "You have no pending tasks."
+            
+        result = ["Here are your pending tasks:"]
+        for idx, task in enumerate(tasks, 1):
+            due_str = f" (Due: {task.due_date.strftime('%Y-%m-%d %I:%M %p')})" if task.due_date else ""
+            result.append(f"{idx}. [{task.priority.upper()}] {task.title}{due_str}")
+        return "\n".join(result)
+    except Exception as e:
+        return f"Error retrieving pending tasks: {str(e)}"
+    finally:
+        db.close()
+
+
+def get_high_priority_tasks() -> str:
+    """
+    Retrieves the list of high priority tasks.
+    Use this when the user asks what their highest priority task is, or about high priority items.
+    """
+    db: Session = get_db_session()
+    try:
+        tasks = db.query(Task).filter(
+            Task.user_id == 1,
+            Task.priority == "high",
+            Task.status == "pending"
+        ).order_by(Task.due_date.asc().nullslast()).all()
+        
+        if not tasks:
+            # Fallback to any high priority tasks if none pending
+            tasks = db.query(Task).filter(
+                Task.user_id == 1,
+                Task.priority == "high"
+            ).order_by(Task.due_date.asc().nullslast()).all()
+            
+        if not tasks:
+            return "You have no high priority tasks."
+            
+        result = ["Here are your high priority tasks:"]
+        for idx, task in enumerate(tasks, 1):
+            status_icon = "✓" if task.status == "completed" else "☐"
+            result.append(f"{idx}. {status_icon} {task.title} (Status: {task.status})")
+        return "\n".join(result)
+    except Exception as e:
+        return f"Error retrieving high priority tasks: {str(e)}"
+    finally:
+        db.close()

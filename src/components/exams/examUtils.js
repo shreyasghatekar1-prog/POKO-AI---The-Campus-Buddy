@@ -66,11 +66,17 @@ export function parseDayFromDate(dateStr) {
   return { month, day };
 }
 
-export function getCalendarMarkers(assessments) {
+export function getCalendarMarkers(assessments, monthName) {
   const markers = {};
+  const monthMap = {
+    january: 0, february: 1, march: 2, april: 3, may: 4, june: 5,
+    july: 6, august: 7, september: 8, october: 9, november: 10, december: 11
+  };
+  const activeMonthIdx = monthMap[monthName?.toLowerCase()];
+
   assessments.forEach((a) => {
     const parsed = parseDayFromDate(a.date);
-    if (parsed?.month === 4) {
+    if (parsed && (activeMonthIdx === undefined || parsed.month === activeMonthIdx)) {
       markers[parsed.day] = a.type;
     }
   });

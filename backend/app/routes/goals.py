@@ -23,7 +23,9 @@ def create_goal(goal: GoalCreate, db: Session = Depends(get_db)):
         user_id=1,  # Default User ID
         title=goal.title,
         target_value=goal.target_value,
-        current_value=goal.current_value
+        current_value=goal.current_value,
+        deadline=goal.deadline,
+        status=goal.status
     )
     db.add(db_goal)
     db.commit()

@@ -1,24 +1,40 @@
 import { useState } from 'react';
-import { Calendar, Flag, Plus } from 'lucide-react';
+import { Calendar, Flag, Plus, Folder } from 'lucide-react';
 
 export default function TaskInputBar({ onAddTask }) {
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState('medium');
+  const [category, setCategory] = useState('study');
   const [dueDate, setDueDate] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim()) {
+      alert('Task title is required');
+      return;
+    }
+
+    let parsedDate = null;
+    if (dueDate) {
+      const d = new Date(dueDate);
+      if (isNaN(d.getTime())) {
+        alert('Invalid due date');
+        return;
+      }
+      parsedDate = d.toISOString();
+    }
 
     onAddTask?.({
       title: title.trim(),
       priority,
-      dueDate: dueDate ? new Date(dueDate).toISOString() : null,
+      category,
+      dueDate: parsedDate,
     });
 
     // Reset fields
     setTitle('');
     setPriority('medium');
+    setCategory('study');
     setDueDate('');
   };
 
@@ -41,6 +57,20 @@ export default function TaskInputBar({ onAddTask }) {
           onChange={(e) => setDueDate(e.target.value)}
           className="bg-transparent text-[11px] border-none outline-none focus:ring-0 text-slate-300 w-36 cursor-pointer [color-scheme:dark]"
         />
+      </div>
+
+      {/* Category Dropdown */}
+      <div className="flex items-center gap-1.5 bg-[#0d1222]/80 px-2.5 py-1.5 rounded-lg border border-slate-800/60 text-slate-400">
+        <Folder className="w-3.5 h-3.5 flex-shrink-0 text-indigo-400" />
+        <select
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          className="bg-transparent text-[11px] border-none outline-none focus:ring-0 text-slate-300 capitalize cursor-pointer pr-4"
+        >
+          <option value="study" className="bg-[#0b0f19] text-indigo-400">Study</option>
+          <option value="personal" className="bg-[#0b0f19] text-pink-400">Personal</option>
+          <option value="other" className="bg-[#0b0f19] text-blue-400">Other</option>
+        </select>
       </div>
 
       {/* Priority Dropdown */}

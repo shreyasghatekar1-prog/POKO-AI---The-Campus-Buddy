@@ -2,7 +2,16 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import chat, dashboard
+from app.routers import chat as chat_router, dashboard as dashboard_router
+from app.routes import (
+    tasks as tasks_router,
+    goals as goals_router,
+    chat as voice_chat_router,
+    exams as exams_router,
+    courses as courses_router,
+    users as users_router,
+)
+from app.core.database import init_db
 
 load_dotenv()
 
@@ -29,8 +38,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(dashboard.router)
-app.include_router(chat.router)
+@app.on_event("startup")
+def startup_event():
+    init_db()
+
+app.include_router(dashboard_router.router)
+app.include_router(chat_router.router)
+app.include_router(tasks_router.router)
+app.include_router(goals_router.router)
+app.include_router(voice_chat_router.router)
+app.include_router(exams_router.router)
+app.include_router(courses_router.router)
+app.include_router(users_router.router)
 
 
 @app.get("/api/health")
