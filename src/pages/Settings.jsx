@@ -7,6 +7,7 @@ import AboutYouCard from '../components/settings/AboutYouCard';
 import AccountSecurityCard from '../components/settings/AccountSecurityCard';
 import PreferencesCard from '../components/settings/PreferencesCard';
 import AccountActionsCard from '../components/settings/AccountActionsCard';
+import GeminiApiCard from '../components/settings/GeminiApiCard';
 import { getUser, updateUser } from '../services/api';
 
 function PlaceholderTab({ name }) {
@@ -156,6 +157,7 @@ export default function Settings({ onNavigate }) {
                 preferences={preferences}
                 onChange={handlePreferenceChange}
               />
+              <GeminiApiCard />
               <AccountActionsCard />
             </div>
           </div>
@@ -164,6 +166,7 @@ export default function Settings({ onNavigate }) {
         {showPreferencesLayout && !showProfileLayout && (
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 max-w-4xl">
             <PreferencesCard preferences={preferences} onChange={handlePreferenceChange} />
+            <GeminiApiCard />
             <AccountSecurityCard
               security={security}
               onTwoFactorChange={(v) =>

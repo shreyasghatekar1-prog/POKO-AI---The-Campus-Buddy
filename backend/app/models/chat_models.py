@@ -20,3 +20,11 @@ class ChatResponse(BaseModel):
         description="The AI generated response text from Poko AI.",
         examples=["Recursion is a method of solving problems where the solution depends on solutions to smaller instances of the same problem."]
     )
+
+class ApiKeyUpdate(BaseModel):
+    api_key: str = Field(
+        ...,
+        description="The new Google Gemini API Key to configure on the backend.",
+        examples=["AIzaSyYourNewActualGeminiKey"]
+    )
+

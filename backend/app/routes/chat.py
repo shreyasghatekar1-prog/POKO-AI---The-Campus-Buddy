@@ -6,7 +6,7 @@ from google.genai.errors import APIError
 from app.core.database import get_db
 from app.models.database_models import Chat, Message
 from app.models.schemas import ChatResponse as DBChatResponse, ChatCreate, MessageResponse, MessageCreate
-from app.models.chat_models import ChatRequest, ChatResponse
+from app.models.chat_models import ChatRequest, ChatResponse, ApiKeyUpdate
 from app.services.gemini_service import gemini_service
 
 router = APIRouter()
@@ -21,6 +21,70 @@ def health_check():
         "status": "healthy",
         "service": "Poko AI Backend"
     }
+
+@router.get("/chat/settings/api-key", status_code=status.HTTP_200_OK)
+def get_api_key_status():
+    """
+    Check if the Gemini API Key is configured.
+    Returns whether it is configured, and if so, a masked version of it.
+    """
+    api_key = gemini_service._get_api_key()
+    is_dummy = api_key == "AIzaSyDummyKeyForStartupCheck"
+    is_empty = not api_key or not api_key.strip()
+    
+    if is_empty:
+        return {"configured": False, "masked_key": ""}
+    elif is_dummy:
+        return {"configured": False, "masked_key": "Dummy Key (Local Offline Demo Mode)"}
+    else:
+        # Mask the key
+        masked = api_key[:6] + "..." + api_key[-4:] if len(api_key) > 10 else "configured"
+        return {"configured": True, "masked_key": masked}
+
+@router.post("/chat/settings/api-key", status_code=status.HTTP_200_OK)
+def update_api_key(data: ApiKeyUpdate):
+    """
+    Updates the Gemini API Key in the backend .env file.
+    """
+    key_val = data.api_key.strip()
+    if not key_val:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="API Key cannot be empty"
+        )
+    
+    try:
+        from app.core.config import env_path
+        import os
+        
+        lines = []
+        key_exists = False
+        if os.path.exists(env_path):
+            with open(env_path, "r", encoding="utf-8") as f:
+                lines = f.readlines()
+        
+        with open(env_path, "w", encoding="utf-8") as f:
+            for line in lines:
+                if line.strip().startswith("GEMINI_API_KEY="):
+                    f.write(f"GEMINI_API_KEY={key_val}\n")
+                    key_exists = True
+                else:
+                    f.write(line)
+            if not key_exists:
+                if lines and not lines[-1].endswith("\n"):
+                    f.write("\n")
+                f.write(f"GEMINI_API_KEY={key_val}\n")
+        
+        # Override the environment variable immediately for this running process
+        os.environ["GEMINI_API_KEY"] = key_val
+        
+        return {"status": "success", "message": "Gemini API key updated successfully."}
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to update API key in env: {str(e)}"
+        )
+
 
 @router.post(
     "/chat", 
