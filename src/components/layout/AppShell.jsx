@@ -1,32 +1,32 @@
-import Navigation from '../sidebar/Navigation';
-import UserProfile from '../sidebar/UserProfile';
-import SidebarLogo from './SidebarLogo';
-import { getNavItems } from '../../constants/navItems';
-
-const defaultUser = {
-  name: 'Aryan Verma',
-  major: 'Computer Science',
-  avatarUrl: '',
-};
+import { useState } from 'react';
+import MobileTopBar from './MobileTopBar';
+import SidebarDrawer from './SidebarDrawer';
+import MainSidebar from './MainSidebar';
 
 export default function AppShell({
   children,
   activePage,
   onNavigate,
-  currentUser = defaultUser,
+  currentUser,
 }) {
-  const navItems = getNavItems(activePage);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const closeSidebar = () => setSidebarOpen(false);
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#070913] text-white font-sans">
-      <aside className="w-64 flex-shrink-0 flex flex-col bg-[#0c0f1d] border-r border-slate-900">
-        <div className="px-5 py-5 border-b border-slate-900/60">
-          <SidebarLogo />
-        </div>
-        <Navigation items={navItems} onNavigate={onNavigate} />
-        <UserProfile user={currentUser} />
-      </aside>
-      <main className="flex-1 overflow-y-auto min-w-0">{children}</main>
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-[#070913] text-white font-sans">
+      <MobileTopBar title={activePage} onMenuClick={() => setSidebarOpen(true)} />
+
+      <SidebarDrawer open={sidebarOpen} onClose={closeSidebar}>
+        <MainSidebar
+          activePage={activePage}
+          onNavigate={onNavigate}
+          onNavClick={closeSidebar}
+          currentUser={currentUser}
+        />
+      </SidebarDrawer>
+
+      <main className="flex-1 overflow-y-auto min-w-0 w-full pt-14 lg:pt-0">{children}</main>
     </div>
   );
 }

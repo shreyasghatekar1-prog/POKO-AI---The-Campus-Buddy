@@ -82,7 +82,7 @@ export default function StudyHub({ onNavigate }) {
 
   return (
     <AppShell activePage="Study Hub" onNavigate={onNavigate}>
-      <div className="p-8">
+      <div className="page-padding">
         <StudyHubHeader
           title={page.title}
           subtitle={page.subtitle}

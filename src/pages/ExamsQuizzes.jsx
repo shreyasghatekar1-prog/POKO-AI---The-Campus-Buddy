@@ -170,7 +170,7 @@ export default function ExamsQuizzes({ onNavigate }) {
 
   return (
     <AppShell activePage="Exams & Quizzes" onNavigate={onNavigate}>
-      <div className="p-8">
+      <div className="page-padding">
         <ExamsHeader
           title={page.title}
           subtitle={page.subtitle}
@@ -183,7 +183,7 @@ export default function ExamsQuizzes({ onNavigate }) {
           onAddClick={() => setModalOpen(true)}
         />
 
-        <div className="flex gap-6 min-h-0">
+        <div className="stack-main-side">
           <div className="flex-1 min-w-0 space-y-6">
             <KpiStatsRow kpiMetrics={kpiMetrics} nextAssessment={nextAssessment} />
             {!loading && <AssessmentList assessments={filteredAssessments} onDelete={handleDeleteExam} />}
@@ -195,7 +195,7 @@ export default function ExamsQuizzes({ onNavigate }) {
             </div>
           </div>
 
-          <aside className="w-96 flex-shrink-0 space-y-6">
+          <aside className="side-panel">
             <AssessmentCalendar
               assessments={assessments}
               month={calendar.month}

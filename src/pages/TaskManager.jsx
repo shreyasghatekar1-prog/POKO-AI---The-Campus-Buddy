@@ -133,7 +133,7 @@ export default function TaskManager({ onNavigate }) {
 
   return (
     <AppShell activePage="Tasks & Goals" onNavigate={onNavigate}>
-      <div className="p-8">
+      <div className="page-padding">
         <TasksHeader
           title={page.title}
           subtitle={page.subtitle}
@@ -148,7 +148,7 @@ export default function TaskManager({ onNavigate }) {
           activeDate={activeDate}
         />
 
-        <div className="flex gap-6 min-h-0">
+        <div className="stack-main-side">
           <div className="flex-1 min-w-0">
             <TaskInputBar onAddTask={handleAddTask} />
             <TaskFilters
@@ -162,7 +162,7 @@ export default function TaskManager({ onNavigate }) {
             )}
           </div>
 
-          <aside className="w-96 flex-shrink-0 space-y-6">
+          <aside className="side-panel">
             <TodayPlanSummary
               stats={stats}
               totalStudyTime={totalStudyTime}

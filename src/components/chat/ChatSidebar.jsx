@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ChevronDown, Pencil, Plus, Search } from 'lucide-react';
 import Navigation from '../sidebar/Navigation';
 import SidebarLogo from '../layout/SidebarLogo';
@@ -53,22 +54,39 @@ export default function ChatSidebar({
   notificationCount,
   onNavigate,
   onSelectConversation,
+  onNewChat,
+  onSearch,
+  onNavClick,
 }) {
   const navItems = getNavItems('Chat with AI');
+  const [search, setSearch] = useState('');
+
+  const handleSearchChange = (value) => {
+    setSearch(value);
+    onSearch?.(value);
+  };
 
   return (
-    <aside className="w-64 flex-shrink-0 flex flex-col bg-[#0c1022] border-r border-slate-900/60 overflow-hidden">
+    <aside className="w-full h-full flex flex-col bg-[#0c1022] border-r border-slate-900/60 overflow-hidden">
       <div className="p-4 pb-2 border-b border-slate-900/60 flex-shrink-0">
         <SidebarLogo />
       </div>
 
       <div className="px-3 py-2 flex-shrink-0">
-        <Navigation items={navItems} onNavigate={onNavigate} compact />
+        <Navigation
+          items={navItems}
+          onNavigate={(page) => {
+            onNavigate?.(page);
+            onNavClick?.();
+          }}
+          compact
+        />
       </div>
 
       <div className="px-4 py-2 flex-shrink-0 space-y-3">
         <button
           type="button"
+          onClick={onNewChat}
           className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white text-sm font-medium transition-colors"
         >
           <Plus className="w-4 h-4" />
@@ -80,12 +98,15 @@ export default function ChatSidebar({
           <input
             type="text"
             placeholder="Search conversations..."
+            value={search}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="w-full bg-[#0d1222] border border-slate-800/60 rounded-xl pl-9 pr-10 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-indigo-500/50"
           />
           <button
             type="button"
+            onClick={onNewChat}
             className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-white transition-colors"
-            aria-label="New note"
+            aria-label="New chat"
           >
             <Pencil className="w-3.5 h-3.5" />
           </button>

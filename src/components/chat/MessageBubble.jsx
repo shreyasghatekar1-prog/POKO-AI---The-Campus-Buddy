@@ -63,7 +63,7 @@ export default function MessageBubble({ message, firstName }) {
   if (isUser) {
     return (
       <div className="flex justify-end mb-6">
-        <div className="max-w-[75%]">
+        <div className="max-w-[85%] sm:max-w-[75%]">
           <div className="bg-[#5b21b6] backdrop-blur-sm border border-indigo-500/30 rounded-2xl rounded-tr-md px-5 py-3.5 shadow-lg shadow-purple-900/20">
             <p className="text-sm text-white leading-relaxed">{message.text}</p>
           </div>
@@ -79,7 +79,7 @@ export default function MessageBubble({ message, firstName }) {
   return (
     <div className="flex gap-3 mb-6">
       <AiAvatar />
-      <div className="max-w-[80%] flex-1">
+      <div className="max-w-[90%] sm:max-w-[80%] flex-1 min-w-0">
         <div className="bg-[#0d1222] border border-slate-800/50 rounded-2xl rounded-tl-md px-5 py-4">
           {message.type === 'code' ? (
             <CodeBlock codeBlock={message.codeBlock} />

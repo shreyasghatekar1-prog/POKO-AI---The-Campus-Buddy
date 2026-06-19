@@ -3,20 +3,20 @@ import Input from '../ui/Input';
 
 export default function StudyHubHeader({ title, subtitle, notificationCount }) {
   return (
-    <div className="flex items-start justify-between gap-4 mb-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-white">{title}</h1>
+    <div className="page-header mb-6 sm:mb-8">
+      <div className="min-w-0">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">{title}</h1>
         <p className="text-sm text-slate-400 mt-1">{subtitle}</p>
       </div>
-      <div className="flex items-center gap-3 flex-shrink-0">
+      <div className="page-header-actions">
         <Input
           placeholder="Search topics, courses, resources..."
           icon={Search}
-          className="w-72"
+          className="w-full sm:w-72"
         />
         <button
           type="button"
-          className="relative w-10 h-10 rounded-xl bg-[#0d1222] border border-slate-800/60 flex items-center justify-center hover:border-indigo-500/30 transition-colors"
+          className="relative w-10 h-10 rounded-xl bg-[#0d1222] border border-slate-800/60 flex items-center justify-center hover:border-indigo-500/30 transition-colors flex-shrink-0"
           aria-label="Notifications"
         >
           <Bell className="w-4 h-4 text-slate-400" />

@@ -115,7 +115,7 @@ export default function Settings({ onNavigate }) {
 
   return (
     <AppShell activePage="Settings" onNavigate={onNavigate}>
-      <div className="p-8">
+      <div className="page-padding">
         <SettingsHeader
           title={page.title}
           subtitle={page.subtitle}

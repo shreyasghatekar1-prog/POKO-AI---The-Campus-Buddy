@@ -2,7 +2,11 @@ import { CheckCircle2, Circle } from 'lucide-react';
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
 import Card from '../ui/Card';
 
+<<<<<<< Updated upstream
 export default function TodaysPlan({ plan, onToggleTask }) {
+=======
+export default function TodaysPlan({ plan, onToggleTask, togglingTaskId }) {
+>>>>>>> Stashed changes
   const { completionPercent, tasks } = plan;
   const pieData = [
     { name: 'completed', value: completionPercent },
@@ -11,7 +15,8 @@ export default function TodaysPlan({ plan, onToggleTask }) {
 
   return (
     <Card title="Today's Plan">
-      <div className="flex flex-col items-center mb-5">
+      <p className="text-[10px] text-slate-600 -mt-2 mb-3">Click a task to mark done / undone</p>
+      <div className="flex flex-col items-center mb-5 pointer-events-none">
         <div className="relative w-36 h-36">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
@@ -42,6 +47,7 @@ export default function TodaysPlan({ plan, onToggleTask }) {
         </div>
       </div>
 
+<<<<<<< Updated upstream
       {tasks.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-6 text-center text-slate-500">
           <p className="text-sm">No tasks for today.</p>
@@ -63,6 +69,22 @@ export default function TodaysPlan({ plan, onToggleTask }) {
                   <Circle className="w-5 h-5 text-slate-600 hover:text-slate-400 transition-colors" />
                 )}
               </button>
+=======
+      <ul className="space-y-3">
+        {tasks.map((task) => (
+          <li key={task.id ?? task.title}>
+            <button
+              type="button"
+              onClick={() => onToggleTask?.(task.id)}
+              disabled={togglingTaskId === task.id}
+              className="w-full flex items-center gap-3 text-left hover:bg-white/5 rounded-lg p-1 -m-1 transition-colors disabled:opacity-60"
+            >
+              {task.completed ? (
+                <CheckCircle2 className="w-5 h-5 text-green-500 flex-shrink-0" />
+              ) : (
+                <Circle className="w-5 h-5 text-slate-600 flex-shrink-0" />
+              )}
+>>>>>>> Stashed changes
               <div className="flex-1 min-w-0">
                 <p
                   className={`text-sm truncate ${
@@ -73,10 +95,17 @@ export default function TodaysPlan({ plan, onToggleTask }) {
                 </p>
                 <p className="text-xs text-slate-500">{task.time}</p>
               </div>
+<<<<<<< Updated upstream
             </li>
           ))}
         </ul>
       )}
+=======
+            </button>
+          </li>
+        ))}
+      </ul>
+>>>>>>> Stashed changes
     </Card>
   );
 }

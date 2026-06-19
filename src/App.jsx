@@ -34,9 +34,14 @@ export default function App() {
   const PageComponent = ROUTES[activePage] ?? Dashboard;
 
   return (
+<<<<<<< Updated upstream
     <div className="h-screen overflow-hidden bg-[#070913] text-white">
       <PageComponent onNavigate={handleNavigate} navigationState={navigationState} />
       <VoiceAssistant />
+=======
+    <div className="h-[100dvh] overflow-hidden bg-[#070913] text-white">
+      <PageComponent onNavigate={setActivePage} />
+>>>>>>> Stashed changes
     </div>
   );
 }

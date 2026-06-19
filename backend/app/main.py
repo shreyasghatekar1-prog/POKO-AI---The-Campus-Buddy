@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 import uvicorn
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
@@ -54,12 +55,40 @@ app.add_middleware(
         "http://localhost:5173",  # Local Vite React frontend dev server
         "http://127.0.0.1:5173",
         "*"                       # Fallback to allow connection from external tests
+=======
+from dotenv import load_dotenv
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.routers import chat, dashboard
+
+load_dotenv()
+
+app = FastAPI(
+    title="Poko AI API",
+    description="Backend for Poko AI dashboard and chat",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+        "http://localhost:5175",
+        "http://127.0.0.1:5175",
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
+>>>>>>> Stashed changes
     ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+<<<<<<< Updated upstream
 # Register routes
 app.include_router(chat_router)
 app.include_router(courses_router)
@@ -76,3 +105,12 @@ if __name__ == "__main__":
         port=8000,
         reload=True
     )
+=======
+app.include_router(dashboard.router)
+app.include_router(chat.router)
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "service": "poko-ai-api"}
+>>>>>>> Stashed changes

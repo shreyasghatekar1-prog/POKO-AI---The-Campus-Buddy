@@ -4,3 +4,9 @@ dist
 *.local
 .env
 .env.*
+
+# Python backend
+backend/.venv
+backend/__pycache__
+backend/**/__pycache__
+backend/*.pyc
